@@ -1,7 +1,7 @@
 {
-  "name": "uk-isa-split",
-  "short_name": "uk-isa-split",
-  "lang": "en",
+  "name": "£20k ISA & LISA Allowance",
+  "short_name": "ISA & LISA",
+  "lang": "en-GB",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

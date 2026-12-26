@@ -1,41 +1,67 @@
 # uk-isa-split 接手紀錄
 
+## 目標與使用情境
+
+- **產品定位**：`£20k ISA & LISA Allowance`（UK £20k ISA & LISA Split Planner），針對英國成年人年度 £20,000 ISA 免稅額進行 Cash ISA、Stocks & Shares ISA 與 Lifetime ISA (LISA) 配置試算，內建 LISA +25% 政府紅利（上限 £1,000）、£450,000 首購屋價上限檢核（含超標 25% 提領罰金試算）與 4 月 5 日英國稅務年度倒數。
+- **地區分類**：**(A) 類硬法規／硬格式地區限定**，地區代碼 **`GB`**（`data-region="GB"`）。
+- **目前版本與階段**：`v001 · Beta`（僅提供 `en` / en-GB 目標地區英文介面；`tools/directory-names.json` 已填齊 18 語公開清單名稱）。
+
 ## 施工前查核與適用條件
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **規範查核日期**：`2026-12-26`，已讀 `C:\projects\webApp\AGENTS.md`、`webapp-kit/AGENTS.md`、`languages.md`、`publishing.md`、`design.md`、`legal.md`、`docs/TASTE.md`、`docs/LOCKING.md`。
+- **裝置優先順序**：一般全裝置工具（行動裝置優先，支援 `390×844` 直向單手操作與 `1280×800` 桌面雙欄顯示）。
+- **專案例外與 Beta 暫緩項目**：
+  - Beta 期介面僅提供目標地區英文（`en`，英式英文），轉正（移除 `Beta`）前再依規範評估是否補齊 18 語系 UI 與 5 角色黑盒驗貨（Persona QA）。
+  - 本工具無後端與 Siri 捷徑需求；依 R053 屬於「帶參數／試算結果型工具」，分享按鈕置於主頁，點擊可帶入 `#lisa=...&cash=...&stocks=...&home=...` 連結與文字摘要。
 
-## 預覽編號
+## 檔案分工、資料保存、版本與快取機制
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- `index.html` / `style.css` / `app.js` / `locales.js`：核心 UI 與計算邏輯，100% 無外部 CDN 依賴，使用 `localStorage`（`uk-isa-split.state` 含 `schemaVersion: 1`、`uk-isa-split.language`）且所有讀寫包在 `try/catch`（僅使用 `getItem` / `setItem` / `removeItem` 以相容 `tools/history.mjs` 封存隔離）。
+- `version.js`：`const RELEASE = 'v001';`（頁首顯示為 `v001 · Beta by TaiOne`，不可點擊純文字）。
+- `sw.js` / `site.js` / `download.js` / `versions.js` / `offline.html`：雙快取隔離（瀏覽器自動更新 vs 安裝版手動更新）、離線單檔打包、GoatCounter `/uk-isa-split/` 線上瀏覽計數、意見許願箱連結（`https://peterkuo.github.io/webApps/feedback/?app=uk-isa-split&v=v001&lang=en`）。
 
-## 歷史版本
+## 單檔離線版產生與驗收、授權和素材來源
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- 離線檔由 `node tools/offline.mjs`（或 `node tools/prepare-preview.mjs`）產生，內嵌 `LICENSE`（MIT © 2026 TaiOne）與所有核心腳本樣式，零外部資源請求（僅保留意見箱與 MIT 規範允許項目）。
+- 圖示 `icons/app-180.png`、`icons/app-192.png`、`icons/app-512.png` 由 `tools/icons.mjs` 原創繪製。
 
-## 正式站瀏覽統計
+## 本機預覽、測試、建置及發布指令
 
-- 使用 taione 的 GoatCounter，限定正式站 /uk-isa-split/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+```powershell
+# 建置離線版並檢查預覽版號
+node tools/prepare-preview.mjs
+# 靜態與離線單元測試
+node --test tools/verify.mjs
+# 領域邊界與狀態不變量測試
+node tools/state-test.mjs
+# 無頭瀏覽器完整冒煙測試（Playwright）
+node tools/smoke.mjs
+# 共用庫靜態與混沌煙霧（於 ../webapp-kit 執行）
+node tools/stability-lint.mjs uk-isa-split
+node tools/stability-smoke.mjs uk-isa-split
+# 發布投遞至 webApps 佇列（於 ../webapp-kit 執行）
+node tools/publish-app.mjs uk-isa-split --publish --queue
+```
 
-## 共用測試清單
+## GitHub 儲存庫、分支、Pages 來源、正式網址
 
-依 webapp-kit 的 publishing.md 把 uk-isa-split 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
+- **儲存庫**：`peterkuo/uk-isa-split`（public，`main` 分支根目錄發布）
+- **正式網址**：`https://peterkuo.github.io/uk-isa-split/`
+- **投遞資訊備註**：**(A) 類硬地區限定**，`data-region="GB"`，`Beta` 標籤。
 
-## GitHub 公開目錄與頂端驗收
+## 已測項目與結果、實機待測項目
 
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
+- **自動化驗收（2026-12-26）**：
+  - `node tools/prepare-preview.mjs`：`Preview v001` 成功建置 `offline.html`。
+  - `node --test tools/verify.mjs`：19/19 PASS（涵蓋 18 語公開名稱驗證、離線單檔一致性、SW 快取與安裝隔離、GoatCounter、意見箱白名單、無孤兒控件與英國 ISA/LISA 核心計算）。
+  - `node tools/state-test.mjs`：PASS（稅務年度 4/5 與 4/6 交界、2028 閏年、£20k / £4k 上限、£450k 屋價與 25% 懲罰性提領費、Hash 參數防呆）。
+  - `node tools/stability-lint.mjs uk-isa-split --strict`：PASS（0 error, 0 warn）。
+  - `node tools/stability-smoke.mjs uk-isa-split`：PASS（5/5 gates：clean-load, corrupt-storage, viewports-overflow, offline-mode, rapid-clicks）。
+  - Headless Edge CDP 深度檢查（`1280×800` 與 `390×844`）：16 個可見互動控件全數通過中心點 Hit-Test、無水平溢位、手機按鈕 ≥ 44×44px；實測超額警告＋Trim、>£450k 屋價檢核、Reset＋Undo、`localStorage` 重載還原、`file://offline.html` 互動均正常，0 console/page errors。
+- **本機共用測試清單（`@catalog`）**：嘗試 `node tools/catalog.mjs --add uk-isa-split "UK £20k ISA & LISA Allowance"` 時，`@catalog` 正被 `id: 2002`（`node 13448`）持有逾時未釋放，待 `@catalog` 釋放後補登即可。
+- **實機待測項目**：iPhone Safari / Android Chrome 加入主畫面、離線重開與手動檢查更新尚未實機手測。
 
-## 專案狀態
+## 已知限制與下一步
 
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- 目前使用 HMRC 2026/27 稅制常數（£20,000 ISA 上限、£4,000 LISA 上限、25% 紅利、£450,000 首購屋價上限、4 月 5 日止）；未來英國財政預算案若有調整常數，需隨年度更新常數並升版。
+- 尚未進行實體手機（iPhone Safari / Android Chrome）實機加至主畫面手測。

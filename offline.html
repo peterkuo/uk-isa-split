@@ -5,99 +5,784 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="uk-isa-split — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Plan your £20,000 UK ISA allowance across Cash ISA, Stocks &amp; Shares ISA, and £4,000 Lifetime ISA (+25% bonus, £450k home cap) with a live 5 April tax-year countdown. 100% offline &amp; private.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="uk-isa-split">
-  <meta property="og:description" content="uk-isa-split — a simple offline counter for phones, tablets and desktops.">
-  <title>uk-isa-split</title>
+  <meta property="og:title" content="£20k ISA &amp; LISA Allowance — UK Split Planner">
+  <meta property="og:description" content="Plan your £20,000 UK ISA allowance across Cash, Stocks &amp; Shares, and £4,000 Lifetime ISA (+25% bonus, £450k home cap) with a 5 April countdown.">
+  <title>£20k ISA &amp; LISA Allowance</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #2c382f;
+  --muted: #5a655d;
+  --accent: #345747;
+  --lisa: #345747;
+  --cash: #526d7a;
+  --stocks: #8b6946;
+  --warn: #9f3526;
+  --warn-bg: #fdf1ef;
+  --ok: #285b42;
+  --line: #e2e1d6;
+  --chip: #eae8de;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.48 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 24px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:max(7.4rem,112px); max-width:none; white-space:nowrap }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+}
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { position:fixed; inset:auto auto calc(env(safe-area-inset-bottom,0px) + 18px) 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { opacity:1 }
+main {
+  width: min(100%, 56rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.topbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.brand strong {
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.meta-line {
+  display: inline-flex;
+  gap: 5px;
+  align-items: baseline;
+  font-size: 0.85rem;
+}
+.meta-line small {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.meta-line .credit {
+  color: var(--muted);
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--chip);
+  color: var(--ink);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button:active { filter: brightness(0.91); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+#help {
+  flex: 0 0 auto;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.summary-card {
+  display: grid;
+  gap: 10px;
+}
+.summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 0.86rem;
+}
+.tax-pill {
+  font-weight: 600;
+  color: var(--accent);
+}
+.countdown-pill {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.hero-figures {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  align-items: end;
+}
+.hero-main, .hero-side {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.hero-side { text-align: end; }
+.hero-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.hero-value {
+  font-size: clamp(1.75rem, 5vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.hero-value.is-over { color: var(--warn); }
+.bonus-value {
+  font-size: clamp(1.2rem, 3.4vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.hero-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+  display: flex;
+}
+.bar-seg {
+  height: 100%;
+  transition: width 140ms ease;
+}
+.bar-lisa { background: var(--lisa); }
+.bar-cash { background: var(--cash); }
+.bar-stocks { background: var(--stocks); }
+.bar-track.is-over .bar-seg { background: var(--warn); opacity: 0.88; }
+
+.bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bar-legend b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pace-note {
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+.dot-lisa { background: var(--lisa); }
+.dot-cash { background: var(--cash); }
+.dot-stocks { background: var(--stocks); }
+
+.over-banner[hidden] { display: none; }
+.over-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.btn-trim {
+  background: var(--warn);
+  color: #fff;
+  font-size: 0.86rem;
+  padding: 6px 12px;
+  min-height: 44px;
+}
+
+.planner-grid {
+  display: grid;
+  gap: 12px;
+}
+.buckets, .side-panel {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.bucket-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.bucket-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bucket-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bucket-title label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.bucket-title small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.bucket-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.btn-chip {
+  font-size: 0.82rem;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.money-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 10px;
+  min-height: var(--tap-min);
+}
+.money-field span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.money-field input {
+  width: 5.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  min-height: 40px;
+  padding: 4px 0;
+}
+.money-field input:focus { outline: none; }
+.money-field:focus-within { outline: 3px solid #246454; outline-offset: 1px; }
+.home-field input { width: 6.2rem; }
+
+input[type="range"] {
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range-cash { accent-color: var(--cash); }
+.range-stocks { accent-color: var(--stocks); }
+
+.presets-card, .home-card {
+  display: grid;
+  gap: 8px;
+}
+.panel-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-preset {
+  flex: 1 1 9.5rem;
+  font-size: 0.85rem;
+  padding: 8px 10px;
+}
+
+.home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.home-head label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.home-head small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.home-status {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.4em;
+}
+.home-status.is-ok { color: var(--ok); font-weight: 500; }
+.home-status.is-warn { color: var(--warn); font-weight: 500; }
+
+.action-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+.btn-share {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-reset {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.disclaimer {
+  margin: 2px 0 0;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Help dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+h2 { margin: 0; font-size: 1.25rem; }
+h3 { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
+p { margin: 0.25rem 0 0.5rem; }
+.help-section {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.help-section h3:first-child { margin-top: 0; }
+.lang-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+#language {
+  width: 100%;
+  min-width: max(7.4rem, 112px);
+  white-space: nowrap;
+  justify-content: flex-start;
+}
+
+#offline {
+  display: flex;
+  width: 100%;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--chip);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#versions {
+  margin-block: 0.9rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--chip);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+/* Top Layer Toast with optional Undo (R098 / R099) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.toast-undo[hidden] { display: none; }
+.toast-undo {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 780px) {
+  .planner-grid {
+    grid-template-columns: 1.25fr 0.95fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 430px) {
+  .hero-figures {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .hero-side {
+    text-align: start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">uk-isa-split</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <strong dir="ltr" data-text="appShort">£20k ISA &amp; LISA</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version"></small>
+          <small class="credit">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <section class="card summary-card" aria-label="ISA Allowance Summary">
+      <div class="summary-meta">
+        <span id="taxYearBadge" class="tax-pill">UK Tax Year</span>
+        <span id="countdownBadge" class="countdown-pill" dir="ltr">— days to 5 Apr</span>
+      </div>
+
+      <div class="hero-figures">
+        <div class="hero-main">
+          <span class="hero-label" id="remainingLabel">Allowance remaining</span>
+          <output id="remainingValue" class="hero-value" dir="ltr">£20,000</output>
+          <span id="usedSubtext" class="hero-sub" dir="ltr">£0 of £20,000 allocated (0%)</span>
+        </div>
+        <div class="hero-side">
+          <span class="hero-label">LISA +25% gov bonus</span>
+          <output id="bonusValue" class="bonus-value" dir="ltr">+£0</output>
+          <span id="totalPotText" class="hero-sub" dir="ltr">£0 total pot · £1,000 max bonus</span>
+        </div>
+      </div>
+
+      <div class="bar-track" role="img" aria-label="ISA allowance allocation bar" id="barTrack">
+        <div class="bar-seg bar-lisa" id="barLisa" style="width:0%"></div>
+        <div class="bar-seg bar-cash" id="barCash" style="width:0%"></div>
+        <div class="bar-seg bar-stocks" id="barStocks" style="width:0%"></div>
+      </div>
+
+      <div class="bar-legend" dir="ltr">
+        <span><i class="dot dot-lisa" aria-hidden="true"></i>LISA <b id="legLisa">£0</b></span>
+        <span><i class="dot dot-cash" aria-hidden="true"></i>Cash <b id="legCash">£0</b></span>
+        <span><i class="dot dot-stocks" aria-hidden="true"></i>Stocks <b id="legStocks">£0</b></span>
+        <span class="pace-note" id="paceNote"></span>
+      </div>
+
+      <div id="overBanner" class="over-banner" role="alert" hidden>
+        <span id="overText">Over the £20,000 annual ISA allowance.</span>
+        <button id="trimBtn" type="button" class="btn-trim">Trim to £20k</button>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <section class="planner-grid" aria-label="ISA Allocation Controls">
+      <div class="buckets">
+        <article class="card bucket-card">
+          <div class="bucket-head">
+            <div class="bucket-title">
+              <i class="dot dot-lisa" aria-hidden="true"></i>
+              <div>
+                <label for="lisaInput">Lifetime ISA (LISA)</label>
+                <small>Max £4,000/yr · +25% bonus</small>
+              </div>
+            </div>
+            <div class="bucket-actions">
+              <button id="fillLisa" type="button" class="btn-chip" aria-label="Set LISA to maximum £4,000">Max £4k</button>
+              <div class="money-field" dir="ltr">
+                <span>£</span>
+                <input id="lisaInput" type="number" inputmode="numeric" min="0" max="4000" step="100" value="0" aria-label="Lifetime ISA amount in pounds">
+              </div>
+            </div>
+          </div>
+          <input id="lisaRange" class="range-lisa" type="range" min="0" max="4000" step="100" value="0" aria-label="Lifetime ISA slider">
+        </article>
+
+        <article class="card bucket-card">
+          <div class="bucket-head">
+            <div class="bucket-title">
+              <i class="dot dot-cash" aria-hidden="true"></i>
+              <div>
+                <label for="cashInput">Cash ISA</label>
+                <small>Tax-free interest savings</small>
+              </div>
+            </div>
+            <div class="bucket-actions">
+              <button id="fillCash" type="button" class="btn-chip" aria-label="Fill remaining allowance into Cash ISA">Fill rest</button>
+              <div class="money-field" dir="ltr">
+                <span>£</span>
+                <input id="cashInput" type="number" inputmode="numeric" min="0" max="20000" step="100" value="0" aria-label="Cash ISA amount in pounds">
+              </div>
+            </div>
+          </div>
+          <input id="cashRange" class="range-cash" type="range" min="0" max="20000" step="100" value="0" aria-label="Cash ISA slider">
+        </article>
+
+        <article class="card bucket-card">
+          <div class="bucket-head">
+            <div class="bucket-title">
+              <i class="dot dot-stocks" aria-hidden="true"></i>
+              <div>
+                <label for="stocksInput">Stocks &amp; Shares ISA</label>
+                <small>Tax-free investments</small>
+              </div>
+            </div>
+            <div class="bucket-actions">
+              <button id="fillStocks" type="button" class="btn-chip" aria-label="Fill remaining allowance into Stocks and Shares ISA">Fill rest</button>
+              <div class="money-field" dir="ltr">
+                <span>£</span>
+                <input id="stocksInput" type="number" inputmode="numeric" min="0" max="20000" step="100" value="0" aria-label="Stocks and Shares ISA amount in pounds">
+              </div>
+            </div>
+          </div>
+          <input id="stocksRange" class="range-stocks" type="range" min="0" max="20000" step="100" value="0" aria-label="Stocks and Shares ISA slider">
+        </article>
+      </div>
+
+      <div class="side-panel">
+        <article class="card presets-card">
+          <div class="panel-label">Quick split presets</div>
+          <div class="preset-row">
+            <button id="presetLisaStocks" type="button" class="btn-preset">£4k LISA + £16k Stocks</button>
+            <button id="presetLisaCash" type="button" class="btn-preset">£4k LISA + £16k Cash</button>
+            <button id="presetFiftyFifty" type="button" class="btn-preset">£10k Cash + £10k Stocks</button>
+          </div>
+        </article>
+
+        <article class="card home-card">
+          <div class="home-head">
+            <div>
+              <label for="homeInput">First-home LISA cap check</label>
+              <small>UK property limit: £450,000</small>
+            </div>
+            <div class="money-field home-field" dir="ltr">
+              <span>£</span>
+              <input id="homeInput" type="number" inputmode="numeric" min="0" max="5000000" step="5000" placeholder="e.g. 350000" aria-label="Target first home property price in pounds">
+            </div>
+          </div>
+          <p id="homeStatus" class="home-status">Enter a property price to verify LISA first-home eligibility.</p>
+        </article>
+
+        <div class="action-bar">
+          <button id="shareBtn" type="button" class="btn-share" data-text="share">Share split</button>
+          <button id="reset" type="button" class="btn-reset" data-text="clear">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="disclaimer" id="disclaimer">
+      Local calculation only — not formal legal, tax, or financial advice. Based on UK HMRC 2026/27 ISA &amp; Lifetime ISA rules (£20,000 annual allowance, £4,000 LISA cap, +25% bonus, £450,000 first-home cap, 6 April – 5 April tax year).
+    </p>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
+    <section class="help-section">
+      <h3 data-text="helpRulesTitle">UK ISA &amp; LISA Rules</h3>
+      <p data-text="helpRulesBody1"></p>
+      <p data-text="helpRulesBody2"></p>
+      <p data-text="helpRulesBody3"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpPrivacyTitle">Privacy &amp; Disclaimer</h3>
+      <p data-text="helpPrivacyBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpInstallTitle">Offline &amp; Install</h3>
     <p data-text="fixedVersion"></p>
+    </section>
+
+    <section class="help-section">
+      <label class="lang-label" for="language" data-text="language">Region &amp; Language</label>
+      <select id="language" aria-label="Region &amp; Language"></select>
+    </section>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -126,7 +811,11 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden>Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
@@ -135,7 +824,10 @@ const RELEASE = 'v001';
 
 const messages = {
   "en": {
-    "name": "English",
+    "name": "English (UK)",
+    "appTitle": "£20k ISA & LISA Allowance",
+    "appShort": "£20k ISA & LISA",
+    "regionTag": "UK · Tax Year",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -145,9 +837,9 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
+    "language": "Region & Language",
+    "auto": "Automatic (UK English)",
+    "help": "Help & Rules",
     "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
@@ -158,551 +850,27 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
-    "clear": "Clear",
+    "clear": "Reset",
+    "share": "Share split",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "Update failed. Try again when online.",
+    "helpRulesTitle": "UK ISA & LISA Rules",
+    "helpRulesBody1": "The UK adult ISA allowance is £20,000 per tax year (6 April to 5 April). This cap is shared across Cash ISA, Stocks & Shares ISA, Lifetime ISA (LISA), and Innovative Finance ISA.",
+    "helpRulesBody2": "A Lifetime ISA has a £4,000 annual sub-limit within your £20,000 total. The government adds a 25% bonus (up to £1,000/year), which does not consume your £20,000 allowance.",
+    "helpRulesBody3": "To buy your first home with a LISA bonus-free of penalty, the property must cost £450,000 or less and the LISA must be open for at least 12 months. Unauthorised withdrawals before age 60 incur a 25% charge (recovering the bonus plus 6.25% of your contribution).",
+    "helpInstallTitle": "Offline & Install",
+    "helpPrivacyTitle": "Privacy & Disclaimer",
+    "helpPrivacyBody": "100% local in your browser — your figures never leave your device. For local estimation only, not formal legal, tax, or regulated financial advice. Rules based on HMRC 2026/27 ISA guidance (6 April 2026 – 5 April 2027)."
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
-  if (Object.hasOwn(messages, base)) return base;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'en') return 'en';
 }
 
 function detectLanguage(preferences, language) {
@@ -715,73 +883,537 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'uk-isa-split.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
+const ANNUAL_ISA_LIMIT = 20000;
+const LISA_LIMIT = 4000;
+const LISA_BONUS_RATE = 0.25;
+const HOME_PRICE_CAP = 450000;
+const WITHDRAWAL_PENALTY_RATE = 0.25;
+const SCHEMA_VERSION = 1;
+const STATE_KEY = 'uk-isa-split.state';
+const LANG_KEY = 'uk-isa-split.language';
+
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function clampInt(value, min, max) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= min) return min;
+  if (num >= max) return max;
+  return Math.round(num);
+}
+
+function getUkTaxYear(now = new Date()) {
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const d = now.getDate();
+  const inNewTaxYear = m > 3 || (m === 3 && d >= 6);
+  const startYear = inNewTaxYear ? y : y - 1;
+  const endYear = startYear + 1;
+  const todayUtc = Date.UTC(y, m, d);
+  const endUtc = Date.UTC(endYear, 3, 5);
+  const daysRemaining = Math.max(0, Math.round((endUtc - todayUtc) / 86400000));
+  const endLabel = '5 Apr ' + endYear;
+  return {
+    startYear,
+    endYear,
+    label: startYear + '/' + String(endYear).slice(-2),
+    endLabel,
+    daysRemaining
+  };
+}
+
+function calculateIsaPlan(input = {}) {
+  const lisa = clampInt(input.lisa ?? 0, 0, LISA_LIMIT);
+  const cash = clampInt(input.cash ?? 0, 0, ANNUAL_ISA_LIMIT);
+  const stocks = clampInt(input.stocks ?? 0, 0, ANNUAL_ISA_LIMIT);
+  const rawHome = input.homePrice === '' || input.homePrice === null || input.homePrice === undefined
+    ? null
+    : clampInt(input.homePrice, 0, 5000000);
+  const homePrice = rawHome && rawHome > 0 ? rawHome : null;
+
+  const totalUsed = lisa + cash + stocks;
+  const remaining = Math.max(0, ANNUAL_ISA_LIMIT - totalUsed);
+  const overBy = Math.max(0, totalUsed - ANNUAL_ISA_LIMIT);
+  const usedPct = Math.round((totalUsed / ANNUAL_ISA_LIMIT) * 1000) / 10;
+  const lisaBonus = Math.round(lisa * LISA_BONUS_RATE);
+  const lisaTotal = lisa + lisaBonus;
+  const totalWithBonus = totalUsed + lisaBonus;
+
+  let homeStatus = 'unset';
+  let homeDiff = 0;
+  let withdrawalCharge = 0;
+  let netAfterCharge = lisaTotal;
+  if (homePrice !== null) {
+    if (homePrice <= HOME_PRICE_CAP) {
+      homeStatus = 'eligible';
+      homeDiff = HOME_PRICE_CAP - homePrice;
+    } else {
+      homeStatus = 'over_cap';
+      homeDiff = homePrice - HOME_PRICE_CAP;
+      withdrawalCharge = Math.round(lisaTotal * WITHDRAWAL_PENALTY_RATE);
+      netAfterCharge = lisaTotal - withdrawalCharge;
+    }
   }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
+
+  return {
+    lisa,
+    cash,
+    stocks,
+    homePrice,
+    totalUsed,
+    remaining,
+    overBy,
+    usedPct,
+    lisaBonus,
+    lisaTotal,
+    totalWithBonus,
+    homeStatus,
+    homeDiff,
+    withdrawalCharge,
+    netAfterCharge
+  };
+}
+
+function trimPlanToCap(plan) {
+  let excess = Math.max(0, (plan.lisa + plan.cash + plan.stocks) - ANNUAL_ISA_LIMIT);
+  let stocks = plan.stocks;
+  let cash = plan.cash;
+  let lisa = plan.lisa;
+  if (excess > 0) {
+    const cutStocks = Math.min(stocks, excess);
+    stocks -= cutStocks;
+    excess -= cutStocks;
+  }
+  if (excess > 0) {
+    const cutCash = Math.min(cash, excess);
+    cash -= cutCash;
+    excess -= cutCash;
+  }
+  if (excess > 0) {
+    lisa = Math.max(0, lisa - excess);
+  }
+  return { ...plan, lisa, cash, stocks };
+}
+
+function parseHashParams(hash) {
+  const clean = String(hash || '').replace(/^#/, '');
+  if (!clean) return null;
+  const params = new URLSearchParams(clean);
+  if (!['lisa', 'cash', 'stocks', 'home'].some(k => params.has(k))) return null;
+  return {
+    lisa: clampInt(params.get('lisa') ?? 0, 0, LISA_LIMIT),
+    cash: clampInt(params.get('cash') ?? 0, 0, ANNUAL_ISA_LIMIT),
+    stocks: clampInt(params.get('stocks') ?? 0, 0, ANNUAL_ISA_LIMIT),
+    homePrice: params.has('home') && params.get('home') !== ''
+      ? clampInt(params.get('home'), 0, 5000000)
+      : null
+  };
+}
+
+function formatGbp(amount) {
+  return '£' + Math.round(amount).toLocaleString('en-GB');
+}
+
+function formatPace(remaining, daysRemaining) {
+  if (remaining <= 0) return 'Allowance full';
+  if (daysRemaining <= 0) return formatGbp(remaining) + ' left today';
+  if (daysRemaining < 14) return formatGbp(remaining) + ' left · ' + daysRemaining + 'd';
+  if (daysRemaining < 45) {
+    const weeks = Math.max(1, Math.ceil(daysRemaining / 7));
+    return '~' + formatGbp(remaining / weeks) + '/wk to 5 Apr';
+  }
+  const months = Math.max(1, Math.round(daysRemaining / 30.4375));
+  return '~' + formatGbp(remaining / months) + '/mo to 5 Apr';
+}
+
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const dialog = document.querySelector('dialog');
+  const language = el('language');
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+  let toastTimer = 0;
+  let undoSnapshot = null;
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    if (!toast) return;
     toast.classList.remove('show');
+    if (toastUndo) toastUndo.hidden = true;
+    undoSnapshot = null;
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
-  }, durationMs);
-}
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+  }
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'uk-isa-split', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  function showToast(message, options = {}) {
+    if (!toast || !toastText) return;
+    clearTimeout(toastTimer);
+    toastText.textContent = String(message ?? '');
+    if (toastUndo && options.undoState) {
+      undoSnapshot = options.undoState;
+      toastUndo.hidden = false;
+    } else if (toastUndo) {
+      undoSnapshot = null;
+      toastUndo.hidden = true;
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    const duration = options.durationMs ?? (options.undoState ? 4500 : 1800);
+    toastTimer = setTimeout(hideToast, duration);
   }
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+
+  window.addEventListener('error', () => {
+    showToast('Display recovered. Your figures are safe.');
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showToast('Action could not complete offline.');
+  });
+
+  function readSavedState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      return {
+        lisa: clampInt(parsed.lisa ?? 0, 0, LISA_LIMIT),
+        cash: clampInt(parsed.cash ?? 0, 0, ANNUAL_ISA_LIMIT),
+        stocks: clampInt(parsed.stocks ?? 0, 0, ANNUAL_ISA_LIMIT),
+        homePrice: parsed.homePrice ? clampInt(parsed.homePrice, 0, 5000000) : null
+      };
+    } catch {
+      return null;
+    }
   }
+
+  function saveState(nextState) {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        lisa: nextState.lisa,
+        cash: nextState.cash,
+        stocks: nextState.stocks,
+        homePrice: nextState.homePrice
+      }));
+    } catch {}
+  }
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+  el('version').textContent = RELEASE + ' · Beta';
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      if (Object.hasOwn(t, node.dataset.text)) node.textContent = t[node.dataset.text];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'uk-isa-split', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(LANG_KEY, choice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').onclick = () => dialog.showModal();
+  document.addEventListener('keydown', event => {
+    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !dialog.open) {
+        event.preventDefault();
+        dialog.showModal();
+      }
+    }
+  });
+
+  const defaultState = { lisa: 4000, cash: 6000, stocks: 10000, homePrice: 350000 };
+  const fromHash = parseHashParams(location.hash);
+  const fromStorage = readSavedState();
+  let state = fromHash || fromStorage || { ...defaultState };
+
+  const lisaInput = el('lisaInput');
+  const lisaRange = el('lisaRange');
+  const cashInput = el('cashInput');
+  const cashRange = el('cashRange');
+  const stocksInput = el('stocksInput');
+  const stocksRange = el('stocksRange');
+  const homeInput = el('homeInput');
+
+  function syncInputs(plan) {
+    if (document.activeElement !== lisaInput) lisaInput.value = String(plan.lisa);
+    lisaRange.value = String(plan.lisa);
+    if (document.activeElement !== cashInput) cashInput.value = String(plan.cash);
+    cashRange.value = String(plan.cash);
+    if (document.activeElement !== stocksInput) stocksInput.value = String(plan.stocks);
+    stocksRange.value = String(plan.stocks);
+    if (document.activeElement !== homeInput) {
+      homeInput.value = plan.homePrice ? String(plan.homePrice) : '';
+    }
+  }
+
+  function render() {
+    const taxYear = getUkTaxYear(new Date());
+    const plan = calculateIsaPlan(state);
+    state = { lisa: plan.lisa, cash: plan.cash, stocks: plan.stocks, homePrice: plan.homePrice };
+    syncInputs(plan);
+
+    el('taxYearBadge').textContent = 'UK ' + taxYear.label + ' Tax Year';
+    el('countdownBadge').textContent = taxYear.daysRemaining === 0
+      ? 'Deadline day · ' + taxYear.endLabel
+      : taxYear.daysRemaining === 1
+        ? '1 day to ' + taxYear.endLabel
+        : taxYear.daysRemaining + ' days to ' + taxYear.endLabel;
+
+    const remEl = el('remainingValue');
+    const remLabel = el('remainingLabel');
+    if (plan.overBy > 0) {
+      remLabel.textContent = 'Over annual allowance';
+      remEl.textContent = '+' + formatGbp(plan.overBy);
+      remEl.classList.add('is-over');
+    } else {
+      remLabel.textContent = 'Allowance remaining';
+      remEl.textContent = formatGbp(plan.remaining);
+      remEl.classList.remove('is-over');
+    }
+
+    el('usedSubtext').textContent = formatGbp(plan.totalUsed) + ' of £20,000 allocated (' + plan.usedPct + '%)';
+    el('bonusValue').textContent = '+' + formatGbp(plan.lisaBonus);
+    el('totalPotText').textContent = formatGbp(plan.totalWithBonus) + ' total pot · £1,000 max bonus';
+
+    const denom = Math.max(ANNUAL_ISA_LIMIT, plan.totalUsed);
+    el('barLisa').style.width = ((plan.lisa / denom) * 100).toFixed(2) + '%';
+    el('barCash').style.width = ((plan.cash / denom) * 100).toFixed(2) + '%';
+    el('barStocks').style.width = ((plan.stocks / denom) * 100).toFixed(2) + '%';
+    el('barTrack').classList.toggle('is-over', plan.overBy > 0);
+
+    el('legLisa').textContent = formatGbp(plan.lisa);
+    el('legCash').textContent = formatGbp(plan.cash);
+    el('legStocks').textContent = formatGbp(plan.stocks);
+    el('paceNote').textContent = plan.overBy > 0 ? 'Over £20k cap' : formatPace(plan.remaining, taxYear.daysRemaining);
+
+    const overBanner = el('overBanner');
+    if (plan.overBy > 0) {
+      overBanner.hidden = false;
+      el('overText').textContent = 'Over the £20,000 ISA cap by ' + formatGbp(plan.overBy) + '. Reduce to avoid an HMRC breach.';
+    } else {
+      overBanner.hidden = true;
+    }
+
+    const homeStatusEl = el('homeStatus');
+    homeStatusEl.classList.remove('is-ok', 'is-warn');
+    if (plan.homeStatus === 'unset') {
+      homeStatusEl.textContent = 'Enter a property price to check the £450,000 first-home cap.';
+    } else if (plan.homeStatus === 'eligible') {
+      homeStatusEl.classList.add('is-ok');
+      homeStatusEl.textContent = 'Eligible for LISA first-home purchase (' + formatGbp(plan.homeDiff) + ' below £450,000 cap).';
+    } else {
+      homeStatusEl.classList.add('is-warn');
+      homeStatusEl.textContent = 'Exceeds £450,000 cap by ' + formatGbp(plan.homeDiff) + ' — a 25% withdrawal charge (' +
+        formatGbp(plan.withdrawalCharge) + ' on ' + formatGbp(plan.lisaTotal) + ') would apply.';
+    }
+  }
+
+  function updateState(patch, persist = true) {
+    state = { ...state, ...patch };
+    render();
+    if (persist) saveState(state);
+  }
+
+  function wireBucket(inputEl, rangeEl, key, cap, capMessage) {
+    rangeEl.addEventListener('input', () => {
+      updateState({ [key]: clampInt(rangeEl.value, 0, cap) });
+    });
+    inputEl.addEventListener('input', () => {
+      const raw = inputEl.value.trim();
+      if (raw === '') {
+        updateState({ [key]: 0 });
+        return;
+      }
+      const num = Number(raw);
+      if (Number.isFinite(num) && num > cap && capMessage) {
+        showToast(capMessage);
+      }
+      updateState({ [key]: clampInt(num, 0, cap) });
+    });
+    inputEl.addEventListener('blur', () => {
+      inputEl.value = String(state[key]);
+    });
+  }
+
+  wireBucket(lisaInput, lisaRange, 'lisa', LISA_LIMIT, 'LISA annual cap is £4,000');
+  wireBucket(cashInput, cashRange, 'cash', ANNUAL_ISA_LIMIT);
+  wireBucket(stocksInput, stocksRange, 'stocks', ANNUAL_ISA_LIMIT);
+
+  homeInput.addEventListener('input', () => {
+    const raw = homeInput.value.trim();
+    if (!raw) {
+      updateState({ homePrice: null });
+      return;
+    }
+    updateState({ homePrice: clampInt(raw, 0, 5000000) });
+  });
+
+  el('fillLisa').addEventListener('click', () => {
+    const otherUsed = state.cash + state.stocks;
+    const maxAllowed = Math.max(0, Math.min(LISA_LIMIT, ANNUAL_ISA_LIMIT - otherUsed));
+    const target = state.lisa === maxAllowed ? LISA_LIMIT : maxAllowed || LISA_LIMIT;
+    updateState({ lisa: target });
+    if (target + otherUsed > ANNUAL_ISA_LIMIT) {
+      showToast('LISA set to £4,000 — tap Trim to fit £20k');
+    }
+  });
+
+  el('fillCash').addEventListener('click', () => {
+    const remaining = Math.max(0, ANNUAL_ISA_LIMIT - state.lisa - state.stocks);
+    updateState({ cash: remaining });
+  });
+
+  el('fillStocks').addEventListener('click', () => {
+    const remaining = Math.max(0, ANNUAL_ISA_LIMIT - state.lisa - state.cash);
+    updateState({ stocks: remaining });
+  });
+
+  el('trimBtn').addEventListener('click', () => {
+    const trimmed = trimPlanToCap(state);
+    updateState({ lisa: trimmed.lisa, cash: trimmed.cash, stocks: trimmed.stocks });
+    showToast('Trimmed to £20,000 allowance');
+  });
+
+  el('presetLisaStocks').addEventListener('click', () => {
+    updateState({ lisa: 4000, cash: 0, stocks: 16000 });
+  });
+  el('presetLisaCash').addEventListener('click', () => {
+    updateState({ lisa: 4000, cash: 16000, stocks: 0 });
+  });
+  el('presetFiftyFifty').addEventListener('click', () => {
+    updateState({ lisa: 0, cash: 10000, stocks: 10000 });
+  });
+
+  el('reset').addEventListener('click', () => {
+    const prev = { ...state };
+    updateState({ lisa: 0, cash: 0, stocks: 0 });
+    showToast('Allocation cleared', { undoState: prev, durationMs: 4500 });
+  });
+
+  toastUndo.addEventListener('click', () => {
+    if (!undoSnapshot) return;
+    const restored = { ...undoSnapshot };
+    hideToast();
+    updateState(restored);
+    showToast('Allocation restored');
+  });
+
+  function buildShareSummary() {
+    const taxYear = getUkTaxYear(new Date());
+    const plan = calculateIsaPlan(state);
+    const params = new URLSearchParams({
+      lisa: String(plan.lisa),
+      cash: String(plan.cash),
+      stocks: String(plan.stocks)
+    });
+    if (plan.homePrice) params.set('home', String(plan.homePrice));
+    const baseUrl = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/uk-isa-split/'
+      : location.origin + location.pathname;
+    const shareUrl = baseUrl + '#' + params.toString();
+    const lines = [
+      'UK ' + taxYear.label + ' ISA Split (' + taxYear.daysRemaining + 'd to ' + taxYear.endLabel + ')',
+      'LISA: ' + formatGbp(plan.lisa) + ' (+' + formatGbp(plan.lisaBonus) + ' bonus)',
+      'Cash ISA: ' + formatGbp(plan.cash),
+      'Stocks & Shares ISA: ' + formatGbp(plan.stocks),
+      'Total: ' + formatGbp(plan.totalUsed) + ' / £20,000 (' + formatGbp(plan.remaining) + ' left)',
+      shareUrl
+    ];
+    return { text: lines.join('\n'), url: shareUrl };
+  }
+
+  function fallbackCopy(text) {
+    try {
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.setAttribute('readonly', '');
+      box.style.position = 'fixed';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      const ok = document.execCommand('copy');
+      box.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  el('shareBtn').addEventListener('click', async () => {
+    const { text, url } = buildShareSummary();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'UK £20k ISA & LISA Split', text, url });
+        showToast('Split shared');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Split summary copied');
+        return;
+      } catch {}
+    }
+    if (fallbackCopy(text)) {
+      showToast('Split summary copied');
+    } else {
+      showToast('Copy summary manually from URL hash');
+    }
+  });
+
   translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
+  render();
+}
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+if (typeof module !== 'undefined') {
+  module.exports = {
+    ANNUAL_ISA_LIMIT,
+    LISA_LIMIT,
+    LISA_BONUS_RATE,
+    HOME_PRICE_CAP,
+    WITHDRAWAL_PENALTY_RATE,
+    getUkTaxYear,
+    calculateIsaPlan,
+    trimPlanToCap,
+    parseHashParams
+  };
+}
 </script>
 </body>
 </html>
