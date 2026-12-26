@@ -45,9 +45,12 @@ node tools/publish-app.mjs uk-isa-split --publish --queue
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 
-- **儲存庫**：`peterkuo/uk-isa-split`（public，`main` 分支根目錄發布）
+- **儲存庫**：`https://github.com/peterkuo/uk-isa-split`（public，`main` 分支根目錄發布）
 - **正式網址**：`https://peterkuo.github.io/uk-isa-split/`
-- **投遞資訊備註**：**(A) 類硬地區限定**，`data-region="GB"`，`Beta` 標籤。
+- **首版發布狀態**：
+  - 程式交付提交：`519e5c25de92c16609da07bcd854f0edd48719be`（`v001 · Beta`）
+  - Pages 上線驗收：`PASS pages-smoke: https://peterkuo.github.io/uk-isa-split/ (v001, index/version/offline 200)`
+  - 公開清單佇列：已透過 `publish-app.mjs uk-isa-split --publish --queue` 投遞至 `directory_queue`（`id: 213`，狀態 `pending`，待 `webApps` 專屬窗口執行 `directory-queue.mjs flush` 合併收錄；收錄屬性標記 `data-region="GB"` 與 `Beta` 標籤）。
 
 ## 已測項目與結果、實機待測項目
 
@@ -57,6 +60,7 @@ node tools/publish-app.mjs uk-isa-split --publish --queue
   - `node tools/state-test.mjs`：PASS（稅務年度 4/5 與 4/6 交界、2028 閏年、£20k / £4k 上限、£450k 屋價與 25% 懲罰性提領費、Hash 參數防呆）。
   - `node tools/stability-lint.mjs uk-isa-split --strict`：PASS（0 error, 0 warn）。
   - `node tools/stability-smoke.mjs uk-isa-split`：PASS（5/5 gates：clean-load, corrupt-storage, viewports-overflow, offline-mode, rapid-clicks）。
+  - `node tools/smoke.mjs --url https://peterkuo.github.io/uk-isa-split/`：PASS（線上 `index.html`、`version.js`、`offline.html` 皆回傳 HTTP 200 且版號為 `v001`）。
   - Headless Edge CDP 深度檢查（`1280×800` 與 `390×844`）：16 個可見互動控件全數通過中心點 Hit-Test、無水平溢位、手機按鈕 ≥ 44×44px；實測超額警告＋Trim、>£450k 屋價檢核、Reset＋Undo、`localStorage` 重載還原、`file://offline.html` 互動均正常，0 console/page errors。
 - **本機共用測試清單（`@catalog`）**：嘗試 `node tools/catalog.mjs --add uk-isa-split "UK £20k ISA & LISA Allowance"` 時，`@catalog` 正被 `id: 2002`（`node 13448`）持有逾時未釋放，待 `@catalog` 釋放後補登即可。
 - **實機待測項目**：iPhone Safari / Android Chrome 加入主畫面、離線重開與手動檢查更新尚未實機手測。
