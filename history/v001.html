@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Plan your £20,000 UK ISA allowance across Cash ISA, Stocks &amp; Shares ISA, and £4,000 Lifetime ISA (+25% bonus, £450k home cap) with a live 5 April tax-year countdown. 100% offline &amp; private.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="£20k ISA &amp; LISA Allowance — UK Split Planner">
+  <meta property="og:description" content="Plan your £20,000 UK ISA allowance across Cash, Stocks &amp; Shares, and £4,000 Lifetime ISA (+25% bonus, £450k home cap) with a 5 April countdown.">
+  <title>£20k ISA &amp; LISA Allowance</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #2c382f;
+  --muted: #5a655d;
+  --accent: #345747;
+  --lisa: #345747;
+  --cash: #526d7a;
+  --stocks: #8b6946;
+  --warn: #9f3526;
+  --warn-bg: #fdf1ef;
+  --ok: #285b42;
+  --line: #e2e1d6;
+  --chip: #eae8de;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.48 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+}
+
+main {
+  width: min(100%, 56rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.topbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.brand strong {
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.meta-line {
+  display: inline-flex;
+  gap: 5px;
+  align-items: baseline;
+  font-size: 0.85rem;
+}
+.meta-line small {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.meta-line .credit {
+  color: var(--muted);
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--chip);
+  color: var(--ink);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button:active { filter: brightness(0.91); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+#help {
+  flex: 0 0 auto;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.summary-card {
+  display: grid;
+  gap: 10px;
+}
+.summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 0.86rem;
+}
+.tax-pill {
+  font-weight: 600;
+  color: var(--accent);
+}
+.countdown-pill {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.hero-figures {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  align-items: end;
+}
+.hero-main, .hero-side {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.hero-side { text-align: end; }
+.hero-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.hero-value {
+  font-size: clamp(1.75rem, 5vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.hero-value.is-over { color: var(--warn); }
+.bonus-value {
+  font-size: clamp(1.2rem, 3.4vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.hero-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+  display: flex;
+}
+.bar-seg {
+  height: 100%;
+  transition: width 140ms ease;
+}
+.bar-lisa { background: var(--lisa); }
+.bar-cash { background: var(--cash); }
+.bar-stocks { background: var(--stocks); }
+.bar-track.is-over .bar-seg { background: var(--warn); opacity: 0.88; }
+
+.bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bar-legend b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pace-note {
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+.dot-lisa { background: var(--lisa); }
+.dot-cash { background: var(--cash); }
+.dot-stocks { background: var(--stocks); }
+
+.over-banner[hidden] { display: none; }
+.over-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.btn-trim {
+  background: var(--warn);
+  color: #fff;
+  font-size: 0.86rem;
+  padding: 6px 12px;
+  min-height: 44px;
+}
+
+.planner-grid {
+  display: grid;
+  gap: 12px;
+}
+.buckets, .side-panel {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.bucket-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.bucket-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bucket-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bucket-title label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.bucket-title small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.bucket-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.btn-chip {
+  font-size: 0.82rem;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.money-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 10px;
+  min-height: var(--tap-min);
+}
+.money-field span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.money-field input {
+  width: 5.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  min-height: 40px;
+  padding: 4px 0;
+}
+.money-field input:focus { outline: none; }
+.money-field:focus-within { outline: 3px solid #246454; outline-offset: 1px; }
+.home-field input { width: 6.2rem; }
+
+input[type="range"] {
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range-cash { accent-color: var(--cash); }
+.range-stocks { accent-color: var(--stocks); }
+
+.presets-card, .home-card {
+  display: grid;
+  gap: 8px;
+}
+.panel-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-preset {
+  flex: 1 1 9.5rem;
+  font-size: 0.85rem;
+  padding: 8px 10px;
+}
+
+.home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.home-head label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.home-head small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.home-status {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.4em;
+}
+.home-status.is-ok { color: var(--ok); font-weight: 500; }
+.home-status.is-warn { color: var(--warn); font-weight: 500; }
+
+.action-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+.btn-share {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-reset {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.disclaimer {
+  margin: 2px 0 0;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Help dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+h2 { margin: 0; font-size: 1.25rem; }
+h3 { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
+p { margin: 0.25rem 0 0.5rem; }
+.help-section {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.help-section h3:first-child { margin-top: 0; }
+.lang-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+#language {
+  width: 100%;
+  min-width: max(7.4rem, 112px);
+  white-space: nowrap;
+  justify-content: flex-start;
+}
+
+#offline {
+  display: flex;
+  width: 100%;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--chip);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#versions {
+  margin-block: 0.9rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--chip);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+/* Top Layer Toast with optional Undo (R098 / R099) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.toast-undo[hidden] { display: none; }
+.toast-undo {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 780px) {
+  .planner-grid {
+    grid-template-columns: 1.25fr 0.95fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 430px) {
+  .hero-figures {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .hero-side {
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <strong dir="ltr" data-text="appShort">£20k ISA &amp; LISA</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version"></small>
+          <small class="credit">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+    </header>
+
+    <section class="card summary-card" aria-label="ISA Allowance Summary">
+      <div class="summary-meta">
+        <span id="taxYearBadge" class="tax-pill">UK Tax Year</span>
+        <span id="countdownBadge" class="countdown-pill" dir="ltr">— days to 5 Apr</span>
+      </div>
+
+      <div class="hero-figures">
+        <div class="hero-main">
+          <span class="hero-label" id="remainingLabel">Allowance remaining</span>
+          <output id="remainingValue" class="hero-value" dir="ltr">£20,000</output>
+          <span id="usedSubtext" class="hero-sub" dir="ltr">£0 of £20,000 allocated (0%)</span>
+        </div>
+        <div class="hero-side">
+          <span class="hero-label">LISA +25% gov bonus</span>
+          <output id="bonusValue" class="bonus-value" dir="ltr">+£0</output>
+          <span id="totalPotText" class="hero-sub" dir="ltr">£0 total pot · £1,000 max bonus</span>
+        </div>
+      </div>
+
+      <div class="bar-track" role="img" aria-label="ISA allowance allocation bar" id="barTrack">
+        <div class="bar-seg bar-lisa" id="barLisa" style="width:0%"></div>
+        <div class="bar-seg bar-cash" id="barCash" style="width:0%"></div>
+        <div class="bar-seg bar-stocks" id="barStocks" style="width:0%"></div>
+      </div>
+
+      <div class="bar-legend" dir="ltr">
+        <span><i class="dot dot-lisa" aria-hidden="true"></i>LISA <b id="legLisa">£0</b></span>
+        <span><i class="dot dot-cash" aria-hidden="true"></i>Cash <b id="legCash">£0</b></span>
+        <span><i class="dot dot-stocks" aria-hidden="true"></i>Stocks <b id="legStocks">£0</b></span>
+        <span class="pace-note" id="paceNote"></span>
+      </div>
+
+      <div id="overBanner" class="over-banner" role="alert" hidden>
+        <span id="overText">Over the £20,000 annual ISA allowance.</span>
+        <button id="trimBtn" type="button" class="btn-trim">Trim to £20k</button>
+      </div>
+    </section>
+
+    <section class="planner-grid" aria-label="ISA Allocation Controls">
+      <div class="buckets">
+        <article class="card bucket-card">
+          <div class="bucket-head">
+            <div class="bucket-title">
+              <i class="dot dot-lisa" aria-hidden="true"></i>
+              <div>
+                <label for="lisaInput">Lifetime ISA (LISA)</label>
+                <small>Max £4,000/yr · +25% bonus</small>
+              </div>
+            </div>
+            <div class="bucket-actions">
+              <button id="fillLisa" type="button" class="btn-chip" aria-label="Set LISA to maximum £4,000">Max £4k</button>
+              <div class="money-field" dir="ltr">
+                <span>£</span>
+                <input id="lisaInput" type="number" inputmode="numeric" min="0" max="4000" step="100" value="0" aria-label="Lifetime ISA amount in pounds">
+              </div>
+            </div>
+          </div>
+          <input id="lisaRange" class="range-lisa" type="range" min="0" max="4000" step="100" value="0" aria-label="Lifetime ISA slider">
+        </article>
+
+        <article class="card bucket-card">
+          <div class="bucket-head">
+            <div class="bucket-title">
+              <i class="dot dot-cash" aria-hidden="true"></i>
+              <div>
+                <label for="cashInput">Cash ISA</label>
+                <small>Tax-free interest savings</small>
+              </div>
+            </div>
+            <div class="bucket-actions">
+              <button id="fillCash" type="button" class="btn-chip" aria-label="Fill remaining allowance into Cash ISA">Fill rest</button>
+              <div class="money-field" dir="ltr">
+                <span>£</span>
+                <input id="cashInput" type="number" inputmode="numeric" min="0" max="20000" step="100" value="0" aria-label="Cash ISA amount in pounds">
+              </div>
+            </div>
+          </div>
+          <input id="cashRange" class="range-cash" type="range" min="0" max="20000" step="100" value="0" aria-label="Cash ISA slider">
+        </article>
+
+        <article class="card bucket-card">
+          <div class="bucket-head">
+            <div class="bucket-title">
+              <i class="dot dot-stocks" aria-hidden="true"></i>
+              <div>
+                <label for="stocksInput">Stocks &amp; Shares ISA</label>
+                <small>Tax-free investments</small>
+              </div>
+            </div>
+            <div class="bucket-actions">
+              <button id="fillStocks" type="button" class="btn-chip" aria-label="Fill remaining allowance into Stocks and Shares ISA">Fill rest</button>
+              <div class="money-field" dir="ltr">
+                <span>£</span>
+                <input id="stocksInput" type="number" inputmode="numeric" min="0" max="20000" step="100" value="0" aria-label="Stocks and Shares ISA amount in pounds">
+              </div>
+            </div>
+          </div>
+          <input id="stocksRange" class="range-stocks" type="range" min="0" max="20000" step="100" value="0" aria-label="Stocks and Shares ISA slider">
+        </article>
+      </div>
+
+      <div class="side-panel">
+        <article class="card presets-card">
+          <div class="panel-label">Quick split presets</div>
+          <div class="preset-row">
+            <button id="presetLisaStocks" type="button" class="btn-preset">£4k LISA + £16k Stocks</button>
+            <button id="presetLisaCash" type="button" class="btn-preset">£4k LISA + £16k Cash</button>
+            <button id="presetFiftyFifty" type="button" class="btn-preset">£10k Cash + £10k Stocks</button>
+          </div>
+        </article>
+
+        <article class="card home-card">
+          <div class="home-head">
+            <div>
+              <label for="homeInput">First-home LISA cap check</label>
+              <small>UK property limit: £450,000</small>
+            </div>
+            <div class="money-field home-field" dir="ltr">
+              <span>£</span>
+              <input id="homeInput" type="number" inputmode="numeric" min="0" max="5000000" step="5000" placeholder="e.g. 350000" aria-label="Target first home property price in pounds">
+            </div>
+          </div>
+          <p id="homeStatus" class="home-status">Enter a property price to verify LISA first-home eligibility.</p>
+        </article>
+
+        <div class="action-bar">
+          <button id="shareBtn" type="button" class="btn-share" data-text="share">Share split</button>
+          <button id="reset" type="button" class="btn-reset" data-text="clear">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="disclaimer" id="disclaimer">
+      Local calculation only — not formal legal, tax, or financial advice. Based on UK HMRC 2026/27 ISA &amp; Lifetime ISA rules (£20,000 annual allowance, £4,000 LISA cap, +25% bonus, £450,000 first-home cap, 6 April – 5 April tax year).
+    </p>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="helpRulesTitle">UK ISA &amp; LISA Rules</h3>
+      <p data-text="helpRulesBody1"></p>
+      <p data-text="helpRulesBody2"></p>
+      <p data-text="helpRulesBody3"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpPrivacyTitle">Privacy &amp; Disclaimer</h3>
+      <p data-text="helpPrivacyBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpInstallTitle">Offline &amp; Install</h3>
+    <p data-text="fixedVersion"></p>
+    </section>
+
+    <section class="help-section">
+      <label class="lang-label" for="language" data-text="language">Region &amp; Language</label>
+      <select id="language" aria-label="Region &amp; Language"></select>
+    </section>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-isa-split&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English (UK)",
+    "appTitle": "£20k ISA & LISA Allowance",
+    "appShort": "£20k ISA & LISA",
+    "regionTag": "UK · Tax Year",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Region & Language",
+    "auto": "Automatic (UK English)",
+    "help": "Help & Rules",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Reset",
+    "share": "Share split",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "helpRulesTitle": "UK ISA & LISA Rules",
+    "helpRulesBody1": "The UK adult ISA allowance is £20,000 per tax year (6 April to 5 April). This cap is shared across Cash ISA, Stocks & Shares ISA, Lifetime ISA (LISA), and Innovative Finance ISA.",
+    "helpRulesBody2": "A Lifetime ISA has a £4,000 annual sub-limit within your £20,000 total. The government adds a 25% bonus (up to £1,000/year), which does not consume your £20,000 allowance.",
+    "helpRulesBody3": "To buy your first home with a LISA bonus-free of penalty, the property must cost £450,000 or less and the LISA must be open for at least 12 months. Unauthorised withdrawals before age 60 incur a 25% charge (recovering the bonus plus 6.25% of your contribution).",
+    "helpInstallTitle": "Offline & Install",
+    "helpPrivacyTitle": "Privacy & Disclaimer",
+    "helpPrivacyBody": "100% local in your browser — your figures never leave your device. For local estimation only, not formal legal, tax, or regulated financial advice. Rules based on HMRC 2026/27 ISA guidance (6 April 2026 – 5 April 2027)."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'en') return 'en';
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const ANNUAL_ISA_LIMIT = 20000;
+const LISA_LIMIT = 4000;
+const LISA_BONUS_RATE = 0.25;
+const HOME_PRICE_CAP = 450000;
+const WITHDRAWAL_PENALTY_RATE = 0.25;
+const SCHEMA_VERSION = 1;
+const STATE_KEY = 'uk-isa-split.state';
+const LANG_KEY = 'uk-isa-split.language';
+
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function clampInt(value, min, max) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= min) return min;
+  if (num >= max) return max;
+  return Math.round(num);
+}
+
+function getUkTaxYear(now = new Date()) {
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const d = now.getDate();
+  const inNewTaxYear = m > 3 || (m === 3 && d >= 6);
+  const startYear = inNewTaxYear ? y : y - 1;
+  const endYear = startYear + 1;
+  const todayUtc = Date.UTC(y, m, d);
+  const endUtc = Date.UTC(endYear, 3, 5);
+  const daysRemaining = Math.max(0, Math.round((endUtc - todayUtc) / 86400000));
+  const endLabel = '5 Apr ' + endYear;
+  return {
+    startYear,
+    endYear,
+    label: startYear + '/' + String(endYear).slice(-2),
+    endLabel,
+    daysRemaining
+  };
+}
+
+function calculateIsaPlan(input = {}) {
+  const lisa = clampInt(input.lisa ?? 0, 0, LISA_LIMIT);
+  const cash = clampInt(input.cash ?? 0, 0, ANNUAL_ISA_LIMIT);
+  const stocks = clampInt(input.stocks ?? 0, 0, ANNUAL_ISA_LIMIT);
+  const rawHome = input.homePrice === '' || input.homePrice === null || input.homePrice === undefined
+    ? null
+    : clampInt(input.homePrice, 0, 5000000);
+  const homePrice = rawHome && rawHome > 0 ? rawHome : null;
+
+  const totalUsed = lisa + cash + stocks;
+  const remaining = Math.max(0, ANNUAL_ISA_LIMIT - totalUsed);
+  const overBy = Math.max(0, totalUsed - ANNUAL_ISA_LIMIT);
+  const usedPct = Math.round((totalUsed / ANNUAL_ISA_LIMIT) * 1000) / 10;
+  const lisaBonus = Math.round(lisa * LISA_BONUS_RATE);
+  const lisaTotal = lisa + lisaBonus;
+  const totalWithBonus = totalUsed + lisaBonus;
+
+  let homeStatus = 'unset';
+  let homeDiff = 0;
+  let withdrawalCharge = 0;
+  let netAfterCharge = lisaTotal;
+  if (homePrice !== null) {
+    if (homePrice <= HOME_PRICE_CAP) {
+      homeStatus = 'eligible';
+      homeDiff = HOME_PRICE_CAP - homePrice;
+    } else {
+      homeStatus = 'over_cap';
+      homeDiff = homePrice - HOME_PRICE_CAP;
+      withdrawalCharge = Math.round(lisaTotal * WITHDRAWAL_PENALTY_RATE);
+      netAfterCharge = lisaTotal - withdrawalCharge;
+    }
+  }
+
+  return {
+    lisa,
+    cash,
+    stocks,
+    homePrice,
+    totalUsed,
+    remaining,
+    overBy,
+    usedPct,
+    lisaBonus,
+    lisaTotal,
+    totalWithBonus,
+    homeStatus,
+    homeDiff,
+    withdrawalCharge,
+    netAfterCharge
+  };
+}
+
+function trimPlanToCap(plan) {
+  let excess = Math.max(0, (plan.lisa + plan.cash + plan.stocks) - ANNUAL_ISA_LIMIT);
+  let stocks = plan.stocks;
+  let cash = plan.cash;
+  let lisa = plan.lisa;
+  if (excess > 0) {
+    const cutStocks = Math.min(stocks, excess);
+    stocks -= cutStocks;
+    excess -= cutStocks;
+  }
+  if (excess > 0) {
+    const cutCash = Math.min(cash, excess);
+    cash -= cutCash;
+    excess -= cutCash;
+  }
+  if (excess > 0) {
+    lisa = Math.max(0, lisa - excess);
+  }
+  return { ...plan, lisa, cash, stocks };
+}
+
+function parseHashParams(hash) {
+  const clean = String(hash || '').replace(/^#/, '');
+  if (!clean) return null;
+  const params = new URLSearchParams(clean);
+  if (!['lisa', 'cash', 'stocks', 'home'].some(k => params.has(k))) return null;
+  return {
+    lisa: clampInt(params.get('lisa') ?? 0, 0, LISA_LIMIT),
+    cash: clampInt(params.get('cash') ?? 0, 0, ANNUAL_ISA_LIMIT),
+    stocks: clampInt(params.get('stocks') ?? 0, 0, ANNUAL_ISA_LIMIT),
+    homePrice: params.has('home') && params.get('home') !== ''
+      ? clampInt(params.get('home'), 0, 5000000)
+      : null
+  };
+}
+
+function formatGbp(amount) {
+  return '£' + Math.round(amount).toLocaleString('en-GB');
+}
+
+function formatPace(remaining, daysRemaining) {
+  if (remaining <= 0) return 'Allowance full';
+  if (daysRemaining <= 0) return formatGbp(remaining) + ' left today';
+  if (daysRemaining < 14) return formatGbp(remaining) + ' left · ' + daysRemaining + 'd';
+  if (daysRemaining < 45) {
+    const weeks = Math.max(1, Math.ceil(daysRemaining / 7));
+    return '~' + formatGbp(remaining / weeks) + '/wk to 5 Apr';
+  }
+  const months = Math.max(1, Math.round(daysRemaining / 30.4375));
+  return '~' + formatGbp(remaining / months) + '/mo to 5 Apr';
+}
+
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const dialog = document.querySelector('dialog');
+  const language = el('language');
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+  let toastTimer = 0;
+  let undoSnapshot = null;
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    if (!toast) return;
+    toast.classList.remove('show');
+    if (toastUndo) toastUndo.hidden = true;
+    undoSnapshot = null;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
+  function showToast(message, options = {}) {
+    if (!toast || !toastText) return;
+    clearTimeout(toastTimer);
+    toastText.textContent = String(message ?? '');
+    if (toastUndo && options.undoState) {
+      undoSnapshot = options.undoState;
+      toastUndo.hidden = false;
+    } else if (toastUndo) {
+      undoSnapshot = null;
+      toastUndo.hidden = true;
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    const duration = options.durationMs ?? (options.undoState ? 4500 : 1800);
+    toastTimer = setTimeout(hideToast, duration);
+  }
+
+  window.addEventListener('error', () => {
+    showToast('Display recovered. Your figures are safe.');
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showToast('Action could not complete offline.');
+  });
+
+  function readSavedState() {
+    try {
+      const raw = localStorage.getItem('archive:uk-isa-split:v001:' + STATE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      return {
+        lisa: clampInt(parsed.lisa ?? 0, 0, LISA_LIMIT),
+        cash: clampInt(parsed.cash ?? 0, 0, ANNUAL_ISA_LIMIT),
+        stocks: clampInt(parsed.stocks ?? 0, 0, ANNUAL_ISA_LIMIT),
+        homePrice: parsed.homePrice ? clampInt(parsed.homePrice, 0, 5000000) : null
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function saveState(nextState) {
+    try {
+      localStorage.setItem('archive:uk-isa-split:v001:' + STATE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        lisa: nextState.lisa,
+        cash: nextState.cash,
+        stocks: nextState.stocks,
+        homePrice: nextState.homePrice
+      }));
+    } catch {}
+  }
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:uk-isa-split:v001:' + LANG_KEY)); } catch {}
+
+  el('version').textContent = RELEASE + ' · Beta';
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      if (Object.hasOwn(t, node.dataset.text)) node.textContent = t[node.dataset.text];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'uk-isa-split', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:uk-isa-split:v001:' + LANG_KEY, choice);
+      else localStorage.removeItem('archive:uk-isa-split:v001:' + LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').onclick = () => dialog.showModal();
+  document.addEventListener('keydown', event => {
+    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !dialog.open) {
+        event.preventDefault();
+        dialog.showModal();
+      }
+    }
+  });
+
+  const defaultState = { lisa: 4000, cash: 6000, stocks: 10000, homePrice: 350000 };
+  const fromHash = parseHashParams(location.hash);
+  const fromStorage = readSavedState();
+  let state = fromHash || fromStorage || { ...defaultState };
+
+  const lisaInput = el('lisaInput');
+  const lisaRange = el('lisaRange');
+  const cashInput = el('cashInput');
+  const cashRange = el('cashRange');
+  const stocksInput = el('stocksInput');
+  const stocksRange = el('stocksRange');
+  const homeInput = el('homeInput');
+
+  function syncInputs(plan) {
+    if (document.activeElement !== lisaInput) lisaInput.value = String(plan.lisa);
+    lisaRange.value = String(plan.lisa);
+    if (document.activeElement !== cashInput) cashInput.value = String(plan.cash);
+    cashRange.value = String(plan.cash);
+    if (document.activeElement !== stocksInput) stocksInput.value = String(plan.stocks);
+    stocksRange.value = String(plan.stocks);
+    if (document.activeElement !== homeInput) {
+      homeInput.value = plan.homePrice ? String(plan.homePrice) : '';
+    }
+  }
+
+  function render() {
+    const taxYear = getUkTaxYear(new Date());
+    const plan = calculateIsaPlan(state);
+    state = { lisa: plan.lisa, cash: plan.cash, stocks: plan.stocks, homePrice: plan.homePrice };
+    syncInputs(plan);
+
+    el('taxYearBadge').textContent = 'UK ' + taxYear.label + ' Tax Year';
+    el('countdownBadge').textContent = taxYear.daysRemaining === 0
+      ? 'Deadline day · ' + taxYear.endLabel
+      : taxYear.daysRemaining === 1
+        ? '1 day to ' + taxYear.endLabel
+        : taxYear.daysRemaining + ' days to ' + taxYear.endLabel;
+
+    const remEl = el('remainingValue');
+    const remLabel = el('remainingLabel');
+    if (plan.overBy > 0) {
+      remLabel.textContent = 'Over annual allowance';
+      remEl.textContent = '+' + formatGbp(plan.overBy);
+      remEl.classList.add('is-over');
+    } else {
+      remLabel.textContent = 'Allowance remaining';
+      remEl.textContent = formatGbp(plan.remaining);
+      remEl.classList.remove('is-over');
+    }
+
+    el('usedSubtext').textContent = formatGbp(plan.totalUsed) + ' of £20,000 allocated (' + plan.usedPct + '%)';
+    el('bonusValue').textContent = '+' + formatGbp(plan.lisaBonus);
+    el('totalPotText').textContent = formatGbp(plan.totalWithBonus) + ' total pot · £1,000 max bonus';
+
+    const denom = Math.max(ANNUAL_ISA_LIMIT, plan.totalUsed);
+    el('barLisa').style.width = ((plan.lisa / denom) * 100).toFixed(2) + '%';
+    el('barCash').style.width = ((plan.cash / denom) * 100).toFixed(2) + '%';
+    el('barStocks').style.width = ((plan.stocks / denom) * 100).toFixed(2) + '%';
+    el('barTrack').classList.toggle('is-over', plan.overBy > 0);
+
+    el('legLisa').textContent = formatGbp(plan.lisa);
+    el('legCash').textContent = formatGbp(plan.cash);
+    el('legStocks').textContent = formatGbp(plan.stocks);
+    el('paceNote').textContent = plan.overBy > 0 ? 'Over £20k cap' : formatPace(plan.remaining, taxYear.daysRemaining);
+
+    const overBanner = el('overBanner');
+    if (plan.overBy > 0) {
+      overBanner.hidden = false;
+      el('overText').textContent = 'Over the £20,000 ISA cap by ' + formatGbp(plan.overBy) + '. Reduce to avoid an HMRC breach.';
+    } else {
+      overBanner.hidden = true;
+    }
+
+    const homeStatusEl = el('homeStatus');
+    homeStatusEl.classList.remove('is-ok', 'is-warn');
+    if (plan.homeStatus === 'unset') {
+      homeStatusEl.textContent = 'Enter a property price to check the £450,000 first-home cap.';
+    } else if (plan.homeStatus === 'eligible') {
+      homeStatusEl.classList.add('is-ok');
+      homeStatusEl.textContent = 'Eligible for LISA first-home purchase (' + formatGbp(plan.homeDiff) + ' below £450,000 cap).';
+    } else {
+      homeStatusEl.classList.add('is-warn');
+      homeStatusEl.textContent = 'Exceeds £450,000 cap by ' + formatGbp(plan.homeDiff) + ' — a 25% withdrawal charge (' +
+        formatGbp(plan.withdrawalCharge) + ' on ' + formatGbp(plan.lisaTotal) + ') would apply.';
+    }
+  }
+
+  function updateState(patch, persist = true) {
+    state = { ...state, ...patch };
+    render();
+    if (persist) saveState(state);
+  }
+
+  function wireBucket(inputEl, rangeEl, key, cap, capMessage) {
+    rangeEl.addEventListener('input', () => {
+      updateState({ [key]: clampInt(rangeEl.value, 0, cap) });
+    });
+    inputEl.addEventListener('input', () => {
+      const raw = inputEl.value.trim();
+      if (raw === '') {
+        updateState({ [key]: 0 });
+        return;
+      }
+      const num = Number(raw);
+      if (Number.isFinite(num) && num > cap && capMessage) {
+        showToast(capMessage);
+      }
+      updateState({ [key]: clampInt(num, 0, cap) });
+    });
+    inputEl.addEventListener('blur', () => {
+      inputEl.value = String(state[key]);
+    });
+  }
+
+  wireBucket(lisaInput, lisaRange, 'lisa', LISA_LIMIT, 'LISA annual cap is £4,000');
+  wireBucket(cashInput, cashRange, 'cash', ANNUAL_ISA_LIMIT);
+  wireBucket(stocksInput, stocksRange, 'stocks', ANNUAL_ISA_LIMIT);
+
+  homeInput.addEventListener('input', () => {
+    const raw = homeInput.value.trim();
+    if (!raw) {
+      updateState({ homePrice: null });
+      return;
+    }
+    updateState({ homePrice: clampInt(raw, 0, 5000000) });
+  });
+
+  el('fillLisa').addEventListener('click', () => {
+    const otherUsed = state.cash + state.stocks;
+    const maxAllowed = Math.max(0, Math.min(LISA_LIMIT, ANNUAL_ISA_LIMIT - otherUsed));
+    const target = state.lisa === maxAllowed ? LISA_LIMIT : maxAllowed || LISA_LIMIT;
+    updateState({ lisa: target });
+    if (target + otherUsed > ANNUAL_ISA_LIMIT) {
+      showToast('LISA set to £4,000 — tap Trim to fit £20k');
+    }
+  });
+
+  el('fillCash').addEventListener('click', () => {
+    const remaining = Math.max(0, ANNUAL_ISA_LIMIT - state.lisa - state.stocks);
+    updateState({ cash: remaining });
+  });
+
+  el('fillStocks').addEventListener('click', () => {
+    const remaining = Math.max(0, ANNUAL_ISA_LIMIT - state.lisa - state.cash);
+    updateState({ stocks: remaining });
+  });
+
+  el('trimBtn').addEventListener('click', () => {
+    const trimmed = trimPlanToCap(state);
+    updateState({ lisa: trimmed.lisa, cash: trimmed.cash, stocks: trimmed.stocks });
+    showToast('Trimmed to £20,000 allowance');
+  });
+
+  el('presetLisaStocks').addEventListener('click', () => {
+    updateState({ lisa: 4000, cash: 0, stocks: 16000 });
+  });
+  el('presetLisaCash').addEventListener('click', () => {
+    updateState({ lisa: 4000, cash: 16000, stocks: 0 });
+  });
+  el('presetFiftyFifty').addEventListener('click', () => {
+    updateState({ lisa: 0, cash: 10000, stocks: 10000 });
+  });
+
+  el('reset').addEventListener('click', () => {
+    const prev = { ...state };
+    updateState({ lisa: 0, cash: 0, stocks: 0 });
+    showToast('Allocation cleared', { undoState: prev, durationMs: 4500 });
+  });
+
+  toastUndo.addEventListener('click', () => {
+    if (!undoSnapshot) return;
+    const restored = { ...undoSnapshot };
+    hideToast();
+    updateState(restored);
+    showToast('Allocation restored');
+  });
+
+  function buildShareSummary() {
+    const taxYear = getUkTaxYear(new Date());
+    const plan = calculateIsaPlan(state);
+    const params = new URLSearchParams({
+      lisa: String(plan.lisa),
+      cash: String(plan.cash),
+      stocks: String(plan.stocks)
+    });
+    if (plan.homePrice) params.set('home', String(plan.homePrice));
+    const baseUrl = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/uk-isa-split/'
+      : location.origin + location.pathname;
+    const shareUrl = baseUrl + '#' + params.toString();
+    const lines = [
+      'UK ' + taxYear.label + ' ISA Split (' + taxYear.daysRemaining + 'd to ' + taxYear.endLabel + ')',
+      'LISA: ' + formatGbp(plan.lisa) + ' (+' + formatGbp(plan.lisaBonus) + ' bonus)',
+      'Cash ISA: ' + formatGbp(plan.cash),
+      'Stocks & Shares ISA: ' + formatGbp(plan.stocks),
+      'Total: ' + formatGbp(plan.totalUsed) + ' / £20,000 (' + formatGbp(plan.remaining) + ' left)',
+      shareUrl
+    ];
+    return { text: lines.join('\n'), url: shareUrl };
+  }
+
+  function fallbackCopy(text) {
+    try {
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.setAttribute('readonly', '');
+      box.style.position = 'fixed';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      const ok = document.execCommand('copy');
+      box.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  el('shareBtn').addEventListener('click', async () => {
+    const { text, url } = buildShareSummary();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'UK £20k ISA & LISA Split', text, url });
+        showToast('Split shared');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Split summary copied');
+        return;
+      } catch {}
+    }
+    if (fallbackCopy(text)) {
+      showToast('Split summary copied');
+    } else {
+      showToast('Copy summary manually from URL hash');
+    }
+  });
+
+  translate();
+  render();
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    ANNUAL_ISA_LIMIT,
+    LISA_LIMIT,
+    LISA_BONUS_RATE,
+    HOME_PRICE_CAP,
+    WITHDRAWAL_PENALTY_RATE,
+    getUkTaxYear,
+    calculateIsaPlan,
+    trimPlanToCap,
+    parseHashParams
+  };
+}
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'uk-isa-split-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

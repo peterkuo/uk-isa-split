@@ -69,3 +69,5 @@ node tools/publish-app.mjs uk-isa-split --publish --queue
 
 - 目前使用 HMRC 2026/27 稅制常數（£20,000 ISA 上限、£4,000 LISA 上限、25% 紅利、£450,000 首購屋價上限、4 月 5 日止）；未來英國財政預算案若有調整常數，需隨年度更新常數並升版。
 - 尚未進行實體手機（iPhone Safari / Android Chrome）實機加至主畫面手測。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
