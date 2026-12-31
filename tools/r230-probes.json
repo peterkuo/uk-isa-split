@@ -1,0 +1,263 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "20,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "4000.00",
+        400000
+      ],
+      [
+        "20000.00",
+        2000000
+      ],
+      [
+        "1234.58",
+        123458
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "4000.123",
+        null
+      ]
+    ],
+    "basis": "UK-ISA-GBP: Strict non-negative GBP ISA contribution parser (0.00..1000000.00, 2 decimal places / pence, ungrouped, unsigned)"
+  },
+  "fields": {
+    "cashIsaField": {
+      "field": "cashIsaGbp",
+      "outputId": "adultTotalGbp",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5000.00",
+        2000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "5,000.00",
+          null
+        ],
+        [
+          "5000.123",
+          null
+        ]
+      ],
+      "basis": "Cash ISA contribution in GBP (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "stocksSharesIsaField": {
+      "field": "stocksSharesIsaGbp",
+      "outputId": "adultTotalGbp",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "11000.00",
+        2000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "11,000.00",
+          null
+        ],
+        [
+          "11000.999",
+          null
+        ]
+      ],
+      "basis": "Stocks & Shares ISA contribution in GBP (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "ifIsaField": {
+      "field": "ifIsaGbp",
+      "outputId": "adultTotalGbp",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "3000.00",
+        2300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "3,000.00",
+          null
+        ],
+        [
+          "3000.001",
+          null
+        ]
+      ],
+      "basis": "Innovative Finance ISA (IFISA) contribution in GBP (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "lisaField": {
+      "field": "lisaGbp",
+      "outputId": "lisaExcessGbp",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5000.00",
+        100000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "4,000.00",
+          null
+        ],
+        [
+          "4000.123",
+          null
+        ]
+      ],
+      "basis": "Lifetime ISA (LISA) contribution in GBP (0.00..1000000.00; >4000.00 explicitly flags lisaExcessGbp)"
+    },
+    "jisaField": {
+      "field": "jisaGbp",
+      "outputId": "jisaExcessGbp",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "9000.00",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "9,000.00",
+          null
+        ],
+        [
+          "9000.123",
+          null
+        ]
+      ],
+      "basis": "Junior ISA (JISA) contribution in GBP (0.00..1000000.00; separate £9,000 cap)"
+    }
+  },
+  "boundaries": {
+    "lisa4kCliff": {
+      "field": "lisaGbp",
+      "outputId": "lisaExcessGbp",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "3999.99",
+        0
+      ],
+      "at": [
+        "4000.00",
+        0
+      ],
+      "after": [
+        "4000.01",
+        1
+      ],
+      "basis": "HMRC LISA £4,000 statutory sub-cap: <=£4,000.00 has £0 excess; £4,000.01 flags £0.01 excess (1p)"
+    },
+    "adult20kCliff": {
+      "field": "cashIsaGbp",
+      "outputId": "adultExcessGbp",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "4999.99",
+        0
+      ],
+      "at": [
+        "5000.00",
+        0
+      ],
+      "after": [
+        "5000.01",
+        1
+      ],
+      "basis": "HMRC £20,000 adult ISA allowance cliff (with default £11k S&S + £4k LISA): Cash <=£5,000.00 has £0 excess; £5,000.01 flags £0.01 excess"
+    },
+    "jisa9kCliff": {
+      "field": "jisaGbp",
+      "outputId": "jisaExcessGbp",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "8999.99",
+        0
+      ],
+      "at": [
+        "9000.00",
+        0
+      ],
+      "after": [
+        "9000.01",
+        1
+      ],
+      "basis": "HMRC separate £9,000 Junior ISA cap: <=£9,000.00 has £0 excess; £9,000.01 flags £0.01 excess (1p)"
+    }
+  }
+}

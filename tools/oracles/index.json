@@ -1,0 +1,1232 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "uk-isa-split",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "20,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "4000.00",
+          400000
+        ],
+        [
+          "20000.00",
+          2000000
+        ],
+        [
+          "1234.58",
+          123458
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "4000.123",
+          null
+        ]
+      ],
+      "basis": "UK-ISA-GBP: Strict non-negative GBP ISA contribution parser (0.00..1000000.00, 2 decimal places / pence, ungrouped, unsigned)"
+    },
+    "fields": {
+      "cashIsaField": {
+        "field": "cashIsaGbp",
+        "outputId": "adultTotalGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5000.00",
+          2000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "5,000.00",
+            null
+          ],
+          [
+            "5000.123",
+            null
+          ]
+        ],
+        "basis": "Cash ISA contribution in GBP (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "stocksSharesIsaField": {
+        "field": "stocksSharesIsaGbp",
+        "outputId": "adultTotalGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "11000.00",
+          2000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "11,000.00",
+            null
+          ],
+          [
+            "11000.999",
+            null
+          ]
+        ],
+        "basis": "Stocks & Shares ISA contribution in GBP (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "ifIsaField": {
+        "field": "ifIsaGbp",
+        "outputId": "adultTotalGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "3000.00",
+          2300000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "3,000.00",
+            null
+          ],
+          [
+            "3000.001",
+            null
+          ]
+        ],
+        "basis": "Innovative Finance ISA (IFISA) contribution in GBP (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "lisaField": {
+        "field": "lisaGbp",
+        "outputId": "lisaExcessGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5000.00",
+          100000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "4,000.00",
+            null
+          ],
+          [
+            "4000.123",
+            null
+          ]
+        ],
+        "basis": "Lifetime ISA (LISA) contribution in GBP (0.00..1000000.00; >4000.00 explicitly flags lisaExcessGbp)"
+      },
+      "jisaField": {
+        "field": "jisaGbp",
+        "outputId": "jisaExcessGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "9000.00",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "9,000.00",
+            null
+          ],
+          [
+            "9000.123",
+            null
+          ]
+        ],
+        "basis": "Junior ISA (JISA) contribution in GBP (0.00..1000000.00; separate £9,000 cap)"
+      }
+    },
+    "boundaries": {
+      "lisa4kCliff": {
+        "field": "lisaGbp",
+        "outputId": "lisaExcessGbp",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "3999.99",
+          0
+        ],
+        "at": [
+          "4000.00",
+          0
+        ],
+        "after": [
+          "4000.01",
+          1
+        ],
+        "basis": "HMRC LISA £4,000 statutory sub-cap: <=£4,000.00 has £0 excess; £4,000.01 flags £0.01 excess (1p)"
+      },
+      "adult20kCliff": {
+        "field": "cashIsaGbp",
+        "outputId": "adultExcessGbp",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "4999.99",
+          0
+        ],
+        "at": [
+          "5000.00",
+          0
+        ],
+        "after": [
+          "5000.01",
+          1
+        ],
+        "basis": "HMRC £20,000 adult ISA allowance cliff (with default £11k S&S + £4k LISA): Cash <=£5,000.00 has £0 excess; £5,000.01 flags £0.01 excess"
+      },
+      "jisa9kCliff": {
+        "field": "jisaGbp",
+        "outputId": "jisaExcessGbp",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "8999.99",
+          0
+        ],
+        "at": [
+          "9000.00",
+          0
+        ],
+        "after": [
+          "9000.01",
+          1
+        ],
+        "basis": "HMRC separate £9,000 Junior ISA cap: <=£9,000.00 has £0 excess; £9,000.01 flags £0.01 excess (1p)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "16000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaExcessGbp": 0,
+        "lisaBonusGbp": 100000,
+        "jisaExcessGbp": 0,
+        "totalTaxFreePotGbp": 2100000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: LISA £4,000 + S&S £16,000 = £20,000 valid — 4000+16000=20000; LISA bonus 25%=1000; remaining=0; excess=0"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "5000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 500000,
+        "adultRemainingGbp": 1500000,
+        "adultExcessGbp": 0,
+        "lisaEligibleGbp": 400000,
+        "lisaExcessGbp": 100000,
+        "lisaBonusGbp": 100000,
+        "isLisaOverCap": true,
+        "isAdultOverCap": false,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: LISA £5,000 exceeds £4,000 sub-cap by £1,000 — LISA 5000 not clamped -> lisaExcessGbp=1000, eligible=4000, bonus=1000, adultRemaining=15000"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "12000.00",
+        "stocksSharesIsaGbp": "10000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2200000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 200000,
+        "lisaExcessGbp": 0,
+        "lisaBonusGbp": 0,
+        "isAdultOverCap": true,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Cash £12,000 + S&S £10,000 = £22,000 -> adult excess £2,000 — 12000+10000=22000 -> adultExcess=2000"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "2000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 200000,
+        "adultRemainingGbp": 1800000,
+        "adultExcessGbp": 0,
+        "lisaExcessGbp": 0,
+        "lisaBonusGbp": 50000,
+        "totalTaxFreePotGbp": 250000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: LISA £2,000 only -> £500 bonus, £18,000 remaining — LISA 2000 -> 25% bonus 500, adultRemaining 18000, pot 2500"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "20000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "9000.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "jisaRemainingGbp": 0,
+        "jisaExcessGbp": 0,
+        "totalTaxFreePotGbp": 2900000,
+        "isAdultOverCap": false,
+        "isJisaOverCap": false,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Adult S&S £20,000 + Child JISA £9,000 -> both within separate caps — JISA £9,000 does not consume adult £20,000 cap; total pot = £29,000"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "5000.00",
+        "stocksSharesIsaGbp": "11000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 100000,
+        "totalTaxFreePotGbp": 2100000,
+        "adultUsedPctBps": 10000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Default balanced split: Cash £5k + S&S £11k + LISA £4k = £20k — Default: 5000+11000+4000=20000; bonus=1000; 100% used"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 0,
+        "adultRemainingGbp": 2000000,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 0,
+        "jisaRemainingGbp": 900000,
+        "jisaExcessGbp": 0,
+        "totalTaxFreePotGbp": 0,
+        "adultUsedPctBps": 0,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Zero contributions across all 5 ISA wrappers — All zeros -> £20,000 adult remaining, £9,000 JISA remaining"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "20000.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 0,
+        "adultUsedPctBps": 10000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "IFISA only £20,000 exact cap — Full £20,000 allocated to Innovative Finance ISA"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "4000.00",
+        "stocksSharesIsaGbp": "9000.00",
+        "ifIsaGbp": "3000.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "4500.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 100000,
+        "jisaRemainingGbp": 450000,
+        "jisaExcessGbp": 0,
+        "totalTaxFreePotGbp": 2550000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Four-way adult split (Cash £4k + S&S £9k + IFISA £3k + LISA £4k) + JISA £4.5k — 4+9+3+4=20k adult, +1k bonus, +4.5k JISA = £25,500 pot"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "5000.00",
+        "stocksSharesIsaGbp": "11000.00",
+        "ifIsaGbp": "2500.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2250000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 250000,
+        "lisaExcessGbp": 0,
+        "lisaBonusGbp": 100000,
+        "adultUsedPctBps": 11250,
+        "isAdultOverCap": true,
+        "isLisaOverCap": false,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "IFISA pushes adult total over £20,000 (£5k Cash + £11k S&S + £2.5k IFISA + £4k LISA = £22.5k) — IFISA counts toward £20,000 adult cap -> excess £2,500 (112.50%)"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "3999.99",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "lisaEligibleGbp": 399999,
+        "lisaExcessGbp": 0,
+        "lisaBonusGbp": 100000,
+        "isLisaOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LISA £3,999.99 boundary (1p below £4k cap, HALF_UP bonus rounds to £1,000.00) — 399999*25/100=99999.75 -> HALF_UP 100000p (£1,000.00); excess 0"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.01",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "lisaEligibleGbp": 400000,
+        "lisaExcessGbp": 1,
+        "lisaBonusGbp": 100000,
+        "adultTotalGbp": 400001,
+        "adultRemainingGbp": 1599999,
+        "isLisaOverCap": true,
+        "isAdultOverCap": false,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LISA £4,000.01 boundary (1p over £4k cap) — 1p above £4,000 triggers lisaExcessGbp=1p while bonus caps at £1,000"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "4999.99",
+        "stocksSharesIsaGbp": "11000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 1999999,
+        "adultRemainingGbp": 1,
+        "adultExcessGbp": 0,
+        "isAdultOverCap": false,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Adult £19,999.99 boundary (1p remaining) — 19999.99 -> 1p remaining, 0 excess"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "5000.01",
+        "stocksSharesIsaGbp": "11000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000001,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 1,
+        "isAdultOverCap": true,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Adult £20,000.01 boundary (1p excess) — 20000.01 -> 0 remaining, 1p excess"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "8999.99"
+      },
+      "expected": {
+        "jisaRemainingGbp": 1,
+        "jisaExcessGbp": 0,
+        "isJisaOverCap": false,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "JISA £8,999.99 boundary (1p remaining) — JISA 8999.99 -> 1p remaining, 0 excess"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "9000.01"
+      },
+      "expected": {
+        "jisaRemainingGbp": 0,
+        "jisaExcessGbp": 1,
+        "adultRemainingGbp": 2000000,
+        "isJisaOverCap": true,
+        "isAdultOverCap": false,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "JISA £9,000.01 boundary (1p excess) — JISA 9000.01 -> 1p JISA excess, adult allowance untouched"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "5000.00",
+        "stocksSharesIsaGbp": "11000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "12000.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultExcessGbp": 0,
+        "jisaRemainingGbp": 0,
+        "jisaExcessGbp": 300000,
+        "isAdultOverCap": false,
+        "isJisaOverCap": true,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "JISA £12,000 excess with valid £20,000 adult ISA — JISA £12k flags £3k JISA excess while adult ISA stays valid"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "16000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "5000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2100000,
+        "adultExcessGbp": 100000,
+        "lisaExcessGbp": 100000,
+        "lisaBonusGbp": 100000,
+        "isAdultOverCap": true,
+        "isLisaOverCap": true,
+        "isJisaOverCap": false,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Double excess: LISA £5,000 + S&S £16,000 = £21,000 (both LISA and Adult over cap) — Both LISA excess (£1k) and adult excess (£1k) flagged simultaneously"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "10000.00",
+        "stocksSharesIsaGbp": "8000.00",
+        "ifIsaGbp": "3000.00",
+        "lisaGbp": "5000.00",
+        "jisaGbp": "10000.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2600000,
+        "adultExcessGbp": 600000,
+        "lisaExcessGbp": 100000,
+        "lisaBonusGbp": 100000,
+        "jisaExcessGbp": 100000,
+        "totalTaxFreePotGbp": 3700000,
+        "isAdultOverCap": true,
+        "isLisaOverCap": true,
+        "isJisaOverCap": true,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Triple excess: Cash £10k + S&S £8k + IFISA £3k + LISA £5k (£26k adult) + JISA £10k — All 3 caps exceeded: adult +£6k, LISA +£1k, JISA +£1k"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "20000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaEligibleGbp": 400000,
+        "lisaExcessGbp": 1600000,
+        "lisaBonusGbp": 100000,
+        "isAdultOverCap": false,
+        "isLisaOverCap": true,
+        "isAnyOverCap": true
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LISA £20,000 alone: within adult cap (£0 adult excess) but £16,000 LISA excess — Demonstrates LISA sub-cap independence: adult excess=0, LISA excess=£16,000"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "20000.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 0,
+        "totalTaxFreePotGbp": 2000000,
+        "adultUsedPctBps": 10000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Cash ISA £20,000 exact only — Full £20,000 in Cash ISA"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "10000.00",
+        "stocksSharesIsaGbp": "10000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 0,
+        "adultUsedPctBps": 10000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "50/50 Cash £10,000 + S&S £10,000 — 50/50 split £10k + £10k = £20k"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "16000.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "lisaBonusGbp": 100000,
+        "totalTaxFreePotGbp": 2100000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LISA £4,000 + Cash £16,000 = £20,000 + £1,000 bonus — First-time buyer cash-heavy LISA strategy"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "3000.00",
+        "stocksSharesIsaGbp": "4000.00",
+        "ifIsaGbp": "1000.00",
+        "lisaGbp": "2000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 1000000,
+        "adultRemainingGbp": 1000000,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 50000,
+        "totalTaxFreePotGbp": 1050000,
+        "adultUsedPctBps": 5000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Half allowance: Cash £3,000 + S&S £4,000 + IFISA £1,000 + LISA £2,000 = £10,000 (50%) — £10k adult used (50.00%), £500 bonus, £10k remaining"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.02",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "lisaBonusGbp": 1,
+        "totalTaxFreePotGbp": 3,
+        "adultUsedPctBps": 0
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LISA £0.02 HALF_UP rounding (0.5p -> 1p bonus) — 2p * 25 / 100 = 0.5p -> HALF_UP rounds to 1p (£0.01)"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.06",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "lisaBonusGbp": 2,
+        "totalTaxFreePotGbp": 8
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LISA £0.06 HALF_UP rounding (1.5p -> 2p bonus) — 6p * 25 / 100 = 1.5p -> HALF_UP rounds to 2p (£0.02)"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "1234.57",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "lisaBonusGbp": 30864,
+        "adultRemainingGbp": 1876543,
+        "totalTaxFreePotGbp": 154321
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LISA £1,234.57 non-round pence (30864.25p -> 30864p bonus) — 123457*25/100=30864.25 -> 30864p (£308.64)"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "1234.58",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "lisaBonusGbp": 30865,
+        "adultRemainingGbp": 1876542,
+        "adultUsedPctBps": 617,
+        "totalTaxFreePotGbp": 154323
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "LISA £1,234.58 half-penny boundary (30864.5p -> 30865p bonus) — 123458*25/100=30864.5 -> HALF_UP 30865p (£308.65); 6.17% used"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "15999.96",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "3999.96",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 1999992,
+        "adultRemainingGbp": 8,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 99999,
+        "totalTaxFreePotGbp": 2099991,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Monthly saver (£333.33/mo x 12 = £3,999.96 LISA + £1,333.33 x 12 = £15,999.96 S&S) — £3,999.96 * 0.25 = £999.99 exact; £0.08 remaining"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "0.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "0.00",
+        "jisaGbp": "9000.00"
+      },
+      "expected": {
+        "adultTotalGbp": 0,
+        "adultRemainingGbp": 2000000,
+        "jisaRemainingGbp": 0,
+        "jisaExcessGbp": 0,
+        "totalTaxFreePotGbp": 900000,
+        "adultUsedPctBps": 0,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "JISA only £9,000 (child account without adult contribution) — JISA £9k leaves full £20k adult allowance available"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "6000.00",
+        "stocksSharesIsaGbp": "10000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "9000.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 100000,
+        "jisaRemainingGbp": 0,
+        "jisaExcessGbp": 0,
+        "totalTaxFreePotGbp": 3000000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Max tax-free family pot: Adult £20k (incl. £4k LISA) + JISA £9k = £30,000 total pot — £20k adult + £1k LISA bonus + £9k JISA = £30,000 total pot"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "6000.00",
+        "stocksSharesIsaGbp": "0.00",
+        "ifIsaGbp": "10000.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "adultRemainingGbp": 0,
+        "adultExcessGbp": 0,
+        "lisaBonusGbp": 100000,
+        "totalTaxFreePotGbp": 2100000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "IFISA £10,000 + LISA £4,000 + Cash £6,000 = £20,000 valid — IFISA £10k + LISA £4k + Cash £6k = £20k exact"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-04-06",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "5000.00",
+        "stocksSharesIsaGbp": "11000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "lisaBonusGbp": 100000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Tax year start boundary 2026-04-06 (first day of 2026–27 UK tax year) — Effective window start 2026-04-06"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2027-04-05",
+      "ruleVersion": "uk-isa-split-2026-27",
+      "input": {
+        "cashIsaGbp": "5000.00",
+        "stocksSharesIsaGbp": "11000.00",
+        "ifIsaGbp": "0.00",
+        "lisaGbp": "4000.00",
+        "jisaGbp": "0.00"
+      },
+      "expected": {
+        "adultTotalGbp": 2000000,
+        "lisaBonusGbp": 100000,
+        "isAnyOverCap": false
+      },
+      "sourceRefs": [
+        "https://www.gov.uk/individual-savings-accounts"
+      ],
+      "derivation": [
+        "Tax year end boundary 2027-04-05 (last day of 2026–27 UK tax year) — Effective window end 2027-04-05"
+      ]
+    }
+  ]
+}

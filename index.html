@@ -1,22 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Plan your £20,000 UK ISA allowance across Cash ISA, Stocks &amp; Shares ISA, and £4,000 Lifetime ISA (+25% bonus, £450k home cap) with a live 5 April tax-year countdown. 100% offline &amp; private.">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="description" content="Plan your 2026–27 UK HMRC ISA allowance offline: £20,000 adult cap across Cash ISA, Stocks &amp; Shares ISA, Innovative Finance ISA (IFISA), and £4,000 Lifetime ISA (+25% bonus up to £1,000, explicit excess alerts), plus separate £9,000 Junior ISA cap.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="£20k ISA &amp; LISA Allowance — UK Split Planner">
-  <meta property="og:description" content="Plan your £20,000 UK ISA allowance across Cash, Stocks &amp; Shares, and £4,000 Lifetime ISA (+25% bonus, £450k home cap) with a 5 April countdown.">
-  <title>£20k ISA &amp; LISA Allowance</title>
+  <meta property="og:title" content="UK £20k ISA &amp; LISA Allowance (2026–27)">
+  <meta property="og:description" content="Offline 2026–27 UK HMRC ISA calculator: £20,000 adult cap (Cash, Stocks &amp; Shares, IFISA, LISA £4,000 sub-cap + 25% bonus) and separate £9,000 Junior ISA cap.">
+  <title>UK £20k ISA &amp; LISA Allowance (2026–27)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,216 +29,188 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
-        <strong dir="ltr" data-text="appShort">£20k ISA &amp; LISA</strong>
-        <span class="meta-line" dir="ltr">
-          <small id="version"></small>
-          <small class="credit">by TaiOne</small>
-        </span>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M15.5 8.5a3.2 3.2 0 0 0-6.2 1.1V17h6.5M7.5 13h5.5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">UK £20k ISA &amp; LISA 2026–27</strong>
+        </div>
+        <span class="sub" data-text="appSub">£20k Adult Cap · £4k LISA (+25% Bonus) · IFISA · Separate £9k Junior ISA</span>
       </div>
-      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="uk-isa-split-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
+      </div>
     </header>
 
-    <section class="card summary-card" aria-label="ISA Allowance Summary">
-      <div class="summary-meta">
-        <span id="taxYearBadge" class="tax-pill">UK Tax Year</span>
-        <span id="countdownBadge" class="countdown-pill" dir="ltr">— days to 5 Apr</span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">HMRC 2026–27 Tax Year (6 Apr 2026 – 5 Apr 2027) · £20,000 Adult Cap · £4,000 LISA (+25% Bonus) · £9,000 Separate JISA</span>
+    </div>
 
-      <div class="hero-figures">
-        <div class="hero-main">
-          <span class="hero-label" id="remainingLabel">Allowance remaining</span>
-          <output id="remainingValue" class="hero-value" dir="ltr">£20,000</output>
-          <span id="usedSubtext" class="hero-sub" dir="ltr">£0 of £20,000 allocated (0%)</span>
-        </div>
-        <div class="hero-side">
-          <span class="hero-label">LISA +25% gov bonus</span>
-          <output id="bonusValue" class="bonus-value" dir="ltr">+£0</output>
-          <span id="totalPotText" class="hero-sub" dir="ltr">£0 total pot · £1,000 max bonus</span>
-        </div>
-      </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-      <div class="bar-track" role="img" aria-label="ISA allowance allocation bar" id="barTrack">
-        <div class="bar-seg bar-lisa" id="barLisa" style="width:0%"></div>
-        <div class="bar-seg bar-cash" id="barCash" style="width:0%"></div>
-        <div class="bar-seg bar-stocks" id="barStocks" style="width:0%"></div>
-      </div>
-
-      <div class="bar-legend" dir="ltr">
-        <span><i class="dot dot-lisa" aria-hidden="true"></i>LISA <b id="legLisa">£0</b></span>
-        <span><i class="dot dot-cash" aria-hidden="true"></i>Cash <b id="legCash">£0</b></span>
-        <span><i class="dot dot-stocks" aria-hidden="true"></i>Stocks <b id="legStocks">£0</b></span>
-        <span class="pace-note" id="paceNote"></span>
-      </div>
-
-      <div id="overBanner" class="over-banner" role="alert" hidden>
-        <span id="overText">Over the £20,000 annual ISA allowance.</span>
-        <button id="trimBtn" type="button" class="btn-trim">Trim to £20k</button>
-      </div>
+    <section class="mobile-summary-strip" aria-label="UK ISA Allowance Summary">
+      <div class="ms-item"><span data-text="msAdult">Adult Used</span><strong id="msAdultVal">£20,000.00</strong></div>
+      <div class="ms-item"><span data-text="msBonus">LISA Bonus</span><strong id="msBonusVal">+£1,000.00</strong></div>
+      <div class="ms-item"><span data-text="msRemain">Remaining</span><strong id="msRemainVal">£0.00</strong></div>
     </section>
 
-    <section class="planner-grid" aria-label="ISA Allocation Controls">
-      <div class="buckets">
-        <article class="card bucket-card">
-          <div class="bucket-head">
-            <div class="bucket-title">
-              <i class="dot dot-lisa" aria-hidden="true"></i>
-              <div>
-                <label for="lisaInput">Lifetime ISA (LISA)</label>
-                <small>Max £4,000/yr · +25% bonus</small>
-              </div>
-            </div>
-            <div class="bucket-actions">
-              <button id="fillLisa" type="button" class="btn-chip" aria-label="Set LISA to maximum £4,000">Max £4k</button>
-              <div class="money-field" dir="ltr">
-                <span>£</span>
-                <input id="lisaInput" type="number" inputmode="numeric" min="0" max="4000" step="100" value="0" aria-label="Lifetime ISA amount in pounds">
-              </div>
-            </div>
-          </div>
-          <input id="lisaRange" class="range-lisa" type="range" min="0" max="4000" step="100" value="0" aria-label="Lifetime ISA slider">
-        </article>
-
-        <article class="card bucket-card">
-          <div class="bucket-head">
-            <div class="bucket-title">
-              <i class="dot dot-cash" aria-hidden="true"></i>
-              <div>
-                <label for="cashInput">Cash ISA</label>
-                <small>Tax-free interest savings</small>
-              </div>
-            </div>
-            <div class="bucket-actions">
-              <button id="fillCash" type="button" class="btn-chip" aria-label="Fill remaining allowance into Cash ISA">Fill rest</button>
-              <div class="money-field" dir="ltr">
-                <span>£</span>
-                <input id="cashInput" type="number" inputmode="numeric" min="0" max="20000" step="100" value="0" aria-label="Cash ISA amount in pounds">
-              </div>
-            </div>
-          </div>
-          <input id="cashRange" class="range-cash" type="range" min="0" max="20000" step="100" value="0" aria-label="Cash ISA slider">
-        </article>
-
-        <article class="card bucket-card">
-          <div class="bucket-head">
-            <div class="bucket-title">
-              <i class="dot dot-stocks" aria-hidden="true"></i>
-              <div>
-                <label for="stocksInput">Stocks &amp; Shares ISA</label>
-                <small>Tax-free investments</small>
-              </div>
-            </div>
-            <div class="bucket-actions">
-              <button id="fillStocks" type="button" class="btn-chip" aria-label="Fill remaining allowance into Stocks and Shares ISA">Fill rest</button>
-              <div class="money-field" dir="ltr">
-                <span>£</span>
-                <input id="stocksInput" type="number" inputmode="numeric" min="0" max="20000" step="100" value="0" aria-label="Stocks and Shares ISA amount in pounds">
-              </div>
-            </div>
-          </div>
-          <input id="stocksRange" class="range-stocks" type="range" min="0" max="20000" step="100" value="0" aria-label="Stocks and Shares ISA slider">
-        </article>
-      </div>
-
-      <div class="side-panel">
-        <article class="card presets-card">
-          <div class="panel-label">Quick split presets</div>
-          <div class="preset-row">
-            <button id="presetLisaStocks" type="button" class="btn-preset">£4k LISA + £16k Stocks</button>
-            <button id="presetLisaCash" type="button" class="btn-preset">£4k LISA + £16k Cash</button>
-            <button id="presetFiftyFifty" type="button" class="btn-preset">£10k Cash + £10k Stocks</button>
-          </div>
-        </article>
-
-        <article class="card home-card">
-          <div class="home-head">
-            <div>
-              <label for="homeInput">First-home LISA cap check</label>
-              <small>UK property limit: £450,000</small>
-            </div>
-            <div class="money-field home-field" dir="ltr">
-              <span>£</span>
-              <input id="homeInput" type="number" inputmode="numeric" min="0" max="5000000" step="5000" placeholder="e.g. 350000" aria-label="Target first home property price in pounds">
-            </div>
-          </div>
-          <p id="homeStatus" class="home-status">Enter a property price to verify LISA first-home eligibility.</p>
-        </article>
-
-        <div class="action-bar">
-          <button id="shareBtn" type="button" class="btn-share" data-text="share">Share split</button>
-          <button id="reset" type="button" class="btn-reset" data-text="clear">Reset</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">2026–27 ISA Contributions (GBP)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
-      </div>
-    </section>
 
-    <p class="disclaimer" id="disclaimer">
-      Local calculation only — not formal legal, tax, or financial advice. Based on UK HMRC 2026/27 ISA &amp; Lifetime ISA rules (£20,000 annual allowance, £4,000 LISA cap, +25% bonus, £450,000 first-home cap, 6 April – 5 April tax year).
-    </p>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="balanced20k" data-text="presetBalanced">Balanced £20k</button>
+          <button type="button" class="chip" data-preset="lisaStocks20k" data-text="presetLisaStocks">£4k LISA + £16k S&amp;S</button>
+          <button type="button" class="chip" data-preset="familyJisa" data-text="presetFamily">£20k + £9k JISA</button>
+          <button type="button" class="chip" data-preset="fourWaySplit" data-text="presetFourWay">4-Way + JISA</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="cashIsaGbp" data-text="lblCash">Cash ISA (£)</label>
+            <input id="cashIsaGbp" name="cashIsaGbp" type="text" inputmode="decimal" autocomplete="off" value="5000.00">
+            <small class="hint" data-text="hintCash">Tax-free cash savings. Counts toward the £20,000 adult ISA cap (ungrouped, ≤2dp).</small>
+          </div>
+          <div class="field">
+            <label for="stocksSharesIsaGbp" data-text="lblStocks">Stocks &amp; Shares ISA (£)</label>
+            <input id="stocksSharesIsaGbp" name="stocksSharesIsaGbp" type="text" inputmode="decimal" autocomplete="off" value="11000.00">
+            <small class="hint" data-text="hintStocks">Equities, funds, and ETFs. Counts toward the £20,000 adult ISA cap.</small>
+          </div>
+          <div class="field">
+            <label for="ifIsaGbp" data-text="lblIfIsa">Innovative Finance ISA (£)</label>
+            <input id="ifIsaGbp" name="ifIsaGbp" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintIfIsa">Peer-to-peer lending &amp; crowdfunding debt (IFISA). Counts toward the £20,000 adult cap.</small>
+          </div>
+          <div class="field">
+            <label for="lisaGbp" data-text="lblLisa">Lifetime ISA — LISA (£)</label>
+            <input id="lisaGbp" name="lisaGbp" type="text" inputmode="decimal" autocomplete="off" value="4000.00">
+            <small class="hint" data-text="hintLisa">£4,000 annual sub-cap (+25% bonus up to £1,000). Counts toward £20k; excess &gt;£4k is flagged.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="jisaGbp" data-text="lblJisa">Junior ISA — Child Under 18 (£)</label>
+            <input id="jisaGbp" name="jisaGbp" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintJisa">Separate £9,000/yr cap per eligible child. Does NOT consume your £20,000 adult allowance.</small>
+          </div>
+        </div>
+
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026–27 ISA Allowance &amp; Bonus Summary</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiAdultUsed">Adult ISA Used</span>
+            <strong id="kpiAdultUsedVal" class="kpi-value">£20,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAdultRemain">Adult Remaining</span>
+            <strong id="kpiAdultRemainVal" class="kpi-value">£0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiLisaBonus">LISA +25% Bonus</span>
+            <strong id="kpiLisaBonusVal" class="kpi-value">+£1,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTotalPot">Total Tax-Free Pot</span>
+            <strong id="kpiTotalPotVal" class="kpi-value">£21,000.00</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Itemized 2026–27 HMRC Allowance Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowCash">Cash ISA</dt><dd id="rowCashVal">—</dd></div>
+            <div><dt data-text="rowStocks">Stocks &amp; Shares ISA</dt><dd id="rowStocksVal">—</dd></div>
+            <div><dt data-text="rowIfIsa">Innovative Finance ISA (IFISA)</dt><dd id="rowIfIsaVal">—</dd></div>
+            <div><dt data-text="rowLisa">Lifetime ISA (LISA)</dt><dd id="rowLisaVal">—</dd></div>
+            <div><dt data-text="rowAdultTotal">Adult ISA Total (Cap £20,000)</dt><dd id="rowAdultTotalVal">—</dd></div>
+            <div><dt data-text="rowAdultRemain">Adult Allowance Remaining</dt><dd id="rowAdultRemainVal">—</dd></div>
+            <div><dt data-text="rowAdultExcess">Adult Allowance Excess (&gt;£20,000)</dt><dd id="rowAdultExcessVal">—</dd></div>
+            <div><dt data-text="rowLisaExcess">LISA Sub-Cap Excess (&gt;£4,000)</dt><dd id="rowLisaExcessVal">—</dd></div>
+            <div><dt data-text="rowLisaBonus">LISA 25% Gov Bonus (Max £1,000)</dt><dd id="rowLisaBonusVal">—</dd></div>
+            <div><dt data-text="rowJisa">Junior ISA (Separate £9,000 Cap)</dt><dd id="rowJisaVal">—</dd></div>
+            <div><dt data-text="rowJisaStatus">Junior ISA Remaining / Excess</dt><dd id="rowJisaStatusVal">—</dd></div>
+            <div><dt data-text="rowTotalPot">Total Tax-Free Pot (Incl. Bonus &amp; JISA)</dt><dd id="rowTotalPotVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026–27) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.gov.uk/individual-savings-accounts" target="_blank" rel="noopener noreferrer">HM Revenue &amp; Customs (GOV.UK) — Individual Savings Accounts (ISAs): 2026–27 £20,000 Annual Allowance &amp; Splitting</a></li>
+        <li><a href="https://www.gov.uk/lifetime-isa" target="_blank" rel="noopener noreferrer">HM Revenue &amp; Customs (GOV.UK) — Lifetime ISA (£4,000 Annual Sub-Cap &amp; 25% Government Bonus up to £1,000)</a></li>
+        <li><a href="https://www.gov.uk/junior-individual-savings-accounts" target="_blank" rel="noopener noreferrer">HM Revenue &amp; Customs (GOV.UK) — Junior Individual Savings Accounts (Separate £9,000 Annual Limit)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="helpRulesTitle">UK ISA &amp; LISA Rules</h3>
-      <p data-text="helpRulesBody1"></p>
-      <p data-text="helpRulesBody2"></p>
-      <p data-text="helpRulesBody3"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="helpPrivacyTitle">Privacy &amp; Disclaimer</h3>
-      <p data-text="helpPrivacyBody"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="helpInstallTitle">Offline &amp; Install</h3>
-      <!-- web:install -->
-      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-      <p data-text="browserUpdates"></p>
-      <span id="updateStatus" role="status"></span>
-      <a id="offline" href="./offline.html" download="uk-isa-split.html">
-        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-      </a>
-      <p data-text="downloadHelp"></p>
-      <details id="versions">
-        <summary data-text="pastTitle">Version history</summary>
-        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-        <p data-text="pastHint"></p>
-        <p id="versionNotice" role="status" hidden></p>
-        <ul id="pastVersions"></ul>
-        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-      </details>
-      <h3>iPhone / iPad</h3>
-      <p data-text="installApple"></p>
-      <h3>Android</h3>
-      <p data-text="installAndroid"></p>
-      <!-- /web:install -->
-    </section>
-
-    <section class="help-section">
-      <label class="lang-label" for="language" data-text="language">Region &amp; Language</label>
-      <select id="language" aria-label="Region &amp; Language"></select>
-    </section>
-
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-isa-split&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>uk-isa-split-2026-27</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
+    <!-- web:install -->
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
+    <!-- /web:install -->
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" class="toast-undo" hidden>Undo</button>
-  </div>
 </body>
 </html>

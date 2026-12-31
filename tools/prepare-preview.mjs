@@ -40,6 +40,14 @@ export function preparePreview() {
     }
     writeFileSync(source, content.replace("const RELEASE = '"+current+"';", "const RELEASE = '"+candidate+"';"));
   }
+  if (existsSync('index.html')) {
+    const html = read('index.html');
+    const synced = html.replace(
+      /(https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"'<>]*?(?:\?|&amp;|&)v=)v\d{3,}/g,
+      '$1' + candidate
+    );
+    if (synced !== html) writeFileSync('index.html', synced);
+  }
   buildOffline();
   return candidate;
 }

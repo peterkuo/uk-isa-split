@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "uk-isa-split",
+  "defaultLang": "en",
+  "accent": "#1d4ed8",
+  "accentSoft": "#eff6ff",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "fd543e25f71a4cb6daf26584eef04f67d56351390a0bb479b9c0b7c05e7d53a7",
+    "site.js": "cebd555bbb49646e082f3a5f03db30039e4b14c76f438b6f2d92210bc6b5a2ab",
+    "download.js": "e414d91ce13ab8b5fce40bddd5bc8b0e04e6d779a05aab23e51dd7073cdaea4d",
+    "style.css": "d37973aa5e5b84ffa92de4881ec22bcc2ba74427771ecc8b281f615beeef9d3f"
+  }
+}
