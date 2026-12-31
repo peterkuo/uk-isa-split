@@ -41,7 +41,8 @@ const messages = {
     "helpRulesBody3": "To buy your first home with a LISA bonus-free of penalty, the property must cost £450,000 or less and the LISA must be open for at least 12 months. Unauthorised withdrawals before age 60 incur a 25% charge (recovering the bonus plus 6.25% of your contribution).",
     "helpInstallTitle": "Offline & Install",
     "helpPrivacyTitle": "Privacy & Disclaimer",
-    "helpPrivacyBody": "100% local in your browser — your figures never leave your device. For local estimation only, not formal legal, tax, or regulated financial advice. Rules based on HMRC 2026/27 ISA guidance (6 April 2026 – 5 April 2027)."
+    "helpPrivacyBody": "100% local in your browser — your figures never leave your device. For local estimation only, not formal legal, tax, or regulated financial advice. Rules based on HMRC 2026/27 ISA guidance (6 April 2026 – 5 April 2027).",
+    "shareApp": "Share this app"
   }
 };
 
